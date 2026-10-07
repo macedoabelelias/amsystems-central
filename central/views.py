@@ -1,0 +1,213 @@
+from datetime import timedelta
+
+from django.shortcuts import render
+from django.utils import timezone
+
+from clientes.models import Cliente
+from planos.models import Plano
+from contratos.models import Contrato
+from licencas.models import Licenca
+from ativacoes.models import Ativacao
+
+
+def dashboard(request):
+
+    hoje = timezone.localdate()
+    limite_vencimento = hoje + timedelta(days=30)
+
+    ultimos_contratos = (
+        Contrato.objects
+        .select_related("cliente", "plano")
+        .order_by("-criado_em")[:5]
+    )
+
+    ultimas_ativacoes = (
+        Ativacao.objects
+        .select_related("licenca", "licenca__cliente")
+        .order_by("-data_ativacao")[:5]
+    )
+
+    licencas_proximas_vencimento = (
+        Licenca.objects
+        .select_related("cliente", "plano")
+        .filter(
+            status=Licenca.Status.ATIVA,
+            data_fim__gte=hoje,
+            data_fim__lte=limite_vencimento,
+        )
+        .order_by("data_fim")[:5]
+    )
+
+    contexto = {
+        "ultimos_contratos": ultimos_contratos,
+        "ultimas_ativacoes": ultimas_ativacoes,
+        "licencas_proximas_vencimento": licencas_proximas_vencimento,
+        
+        "total_clientes": Cliente.objects.filter(
+            ativo=True
+        ).count(),
+
+        "total_planos": Plano.objects.filter(
+            ativo=True
+        ).count(),
+
+        "contratos_ativos": Contrato.objects.filter(
+            status=Contrato.Status.ATIVO
+        ).count(),
+
+        "licencas_ativas": Licenca.objects.filter(
+            status=Licenca.Status.ATIVA
+        ).count(),
+
+        "licencas_em_teste": Licenca.objects.filter(
+            status=Licenca.Status.EM_TESTE
+        ).count(),
+
+        "ativacoes_ativas": Ativacao.objects.filter(
+            status=Ativacao.Status.ATIVA
+        ).count(),
+
+        
+
+    
+           "licencas_expirando": Licenca.objects.filter(
+            status=Licenca.Status.ATIVA,
+            data_fim__gte=hoje,
+            data_fim__lte=limite_vencimento,
+        ).count(),
+
+        "licencas_suspensas_bloqueadas": Licenca.objects.filter(
+            status__in=[
+                Licenca.Status.SUSPENSA,
+                Licenca.Status.BLOQUEADA,
+            ]
+        ).count(),
+    }
+
+    return render(
+        request,
+        "dashboard.html",
+        contexto
+    )
+
+def clientes(request):
+
+    clientes = Cliente.objects.all()
+
+    busca = request.GET.get("busca", "").strip()
+    status = request.GET.get("status", "").strip()
+
+    if busca:
+        from django.db.models import Q
+
+        clientes = clientes.filter(
+            Q(codigo_cliente__icontains=busca)
+            | Q(nome_razao_social__icontains=busca)
+            | Q(cpf_cnpj__icontains=busca)
+            | Q(email__icontains=busca)
+        )
+
+    if status == "ativos":
+        clientes = clientes.filter(ativo=True)
+
+    elif status == "inativos":
+        clientes = clientes.filter(ativo=False)
+
+    clientes = clientes.order_by("nome_razao_social")
+
+    contexto = {
+        "clientes": clientes,
+        "busca": busca,
+        "status": status,
+    }
+
+    return render(
+        request,
+        "clientes.html",
+        contexto
+    )
+
+def novo_cliente(request):
+
+    from clientes.forms import ClienteForm
+    from django.contrib import messages
+    from django.shortcuts import redirect
+
+    if request.method == "POST":
+
+        form = ClienteForm(request.POST)
+
+        if form.is_valid():
+
+            cliente = form.save()
+
+            messages.success(
+                request,
+                f"Cliente {cliente.nome_razao_social} "
+                f"cadastrado com sucesso! Código: {cliente.codigo_cliente}."
+            )
+
+            return redirect("clientes")
+
+    else:
+
+        form = ClienteForm()
+
+    contexto = {
+        "form": form,
+    }
+
+    return render(
+        request,
+        "cliente_form.html",
+        contexto
+    )
+
+def editar_cliente(request, id):
+
+    from clientes.forms import ClienteForm
+    from clientes.models import Cliente
+    from django.contrib import messages
+    from django.shortcuts import get_object_or_404, redirect
+
+    cliente = get_object_or_404(
+        Cliente,
+        pk=id
+    )
+
+    if request.method == "POST":
+
+        form = ClienteForm(
+            request.POST,
+            instance=cliente
+        )
+
+        if form.is_valid():
+
+            cliente = form.save()
+
+            messages.success(
+                request,
+                f"Cliente {cliente.nome_razao_social} "
+                f"atualizado com sucesso!"
+            )
+
+            return redirect("clientes")
+
+    else:
+
+        form = ClienteForm(
+            instance=cliente
+        )
+
+    contexto = {
+        "form": form,
+        "cliente": cliente,
+        "edicao": True,
+    }
+
+    return render(
+        request,
+        "cliente_form.html",
+        contexto
+    )

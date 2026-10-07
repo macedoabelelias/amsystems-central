@@ -1,0 +1,561 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+    {% if edicao %}
+        Editar Cliente - Central de Licença
+    {% else %}
+        Novo Cliente - Central de Licença
+    {% endif %}
+{% endblock %}
+
+
+{% block content %}
+
+
+<div class="page-header">
+
+    <div>
+
+        <h1>
+            {% if edicao %}
+                Editar Cliente
+            {% else %}
+                Novo Cliente
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if edicao %}
+                Atualize os dados do cliente na Central de Licença.
+            {% else %}
+                Cadastre um novo cliente na Central de Licença.
+            {% endif %}
+        </p>
+
+    </div>
+
+
+    <div>
+
+        <a
+            href="{% url 'clientes' %}"
+            class="btn-secondary"
+        >
+            ← Voltar para Clientes
+        </a>
+
+    </div>
+
+</div>
+
+
+
+<form method="post">
+
+    {% csrf_token %}
+
+
+    {% if form.non_field_errors %}
+
+        <div class="alert alert-danger">
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+    {% endif %}
+
+
+
+    <!-- ===================================================== -->
+    <!-- DADOS PRINCIPAIS -->
+    <!-- ===================================================== -->
+
+
+    <div class="card mb-4">
+
+
+        <div class="card-header">
+
+            <div>
+
+                <h3>Dados Principais</h3>
+
+                <span>
+                    Informações de identificação do cliente.
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.tipo_pessoa.id_for_label }}">
+                        Tipo de Pessoa
+                    </label>
+
+                    {{ form.tipo_pessoa }}
+
+                    {% if form.tipo_pessoa.errors %}
+
+                        <div class="field-error">
+                            {{ form.tipo_pessoa.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.cpf_cnpj.id_for_label }}">
+                        CPF / CNPJ
+                    </label>
+
+                    {{ form.cpf_cnpj }}
+
+                    {% if form.cpf_cnpj.errors %}
+
+                        <div class="field-error">
+                            {{ form.cpf_cnpj.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group form-group-full">
+
+                    <label for="{{ form.nome_razao_social.id_for_label }}">
+                        Razão Social / Nome
+                    </label>
+
+                    {{ form.nome_razao_social }}
+
+                    {% if form.nome_razao_social.errors %}
+
+                        <div class="field-error">
+                            {{ form.nome_razao_social.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.nome_fantasia.id_for_label }}">
+                        Nome Fantasia
+                    </label>
+
+                    {{ form.nome_fantasia }}
+
+                    {% if form.nome_fantasia.errors %}
+
+                        <div class="field-error">
+                            {{ form.nome_fantasia.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.responsavel.id_for_label }}">
+                        Responsável
+                    </label>
+
+                    {{ form.responsavel }}
+
+                    {% if form.responsavel.errors %}
+
+                        <div class="field-error">
+                            {{ form.responsavel.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.email.id_for_label }}">
+                        E-mail
+                    </label>
+
+                    {{ form.email }}
+
+                    {% if form.email.errors %}
+
+                        <div class="field-error">
+                            {{ form.email.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.telefone.id_for_label }}">
+                        Telefone
+                    </label>
+
+                    {{ form.telefone }}
+
+                    {% if form.telefone.errors %}
+
+                        <div class="field-error">
+                            {{ form.telefone.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.celular.id_for_label }}">
+                        Celular
+                    </label>
+
+                    {{ form.celular }}
+
+                    {% if form.celular.errors %}
+
+                        <div class="field-error">
+                            {{ form.celular.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- ENDEREÇO -->
+    <!-- ===================================================== -->
+
+
+    <div class="card mb-4">
+
+
+        <div class="card-header">
+
+            <div>
+
+                <h3>Endereço</h3>
+
+                <span>
+                    Dados de localização do cliente.
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.cep.id_for_label }}">
+                        CEP
+                    </label>
+
+                    {{ form.cep }}
+
+                    {% if form.cep.errors %}
+
+                        <div class="field-error">
+                            {{ form.cep.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group form-group-full">
+
+                    <label for="{{ form.logradouro.id_for_label }}">
+                        Logradouro
+                    </label>
+
+                    {{ form.logradouro }}
+
+                    {% if form.logradouro.errors %}
+
+                        <div class="field-error">
+                            {{ form.logradouro.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.numero.id_for_label }}">
+                        Número
+                    </label>
+
+                    {{ form.numero }}
+
+                    {% if form.numero.errors %}
+
+                        <div class="field-error">
+                            {{ form.numero.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.complemento.id_for_label }}">
+                        Complemento
+                    </label>
+
+                    {{ form.complemento }}
+
+                    {% if form.complemento.errors %}
+
+                        <div class="field-error">
+                            {{ form.complemento.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.bairro.id_for_label }}">
+                        Bairro
+                    </label>
+
+                    {{ form.bairro }}
+
+                    {% if form.bairro.errors %}
+
+                        <div class="field-error">
+                            {{ form.bairro.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.cidade.id_for_label }}">
+                        Cidade
+                    </label>
+
+                    {{ form.cidade }}
+
+                    {% if form.cidade.errors %}
+
+                        <div class="field-error">
+                            {{ form.cidade.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.estado.id_for_label }}">
+                        Estado
+                    </label>
+
+                    {{ form.estado }}
+
+                    {% if form.estado.errors %}
+
+                        <div class="field-error">
+                            {{ form.estado.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- OBSERVAÇÕES -->
+    <!-- ===================================================== -->
+
+
+    <div class="card mb-4">
+
+
+        <div class="card-header">
+
+            <div>
+
+                <h3>Observações</h3>
+
+                <span>
+                    Informações adicionais sobre o cliente.
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <div class="form-group">
+
+                <label for="{{ form.observacoes.id_for_label }}">
+                    Observações
+                </label>
+
+                {{ form.observacoes }}
+
+                {% if form.observacoes.errors %}
+
+                    <div class="field-error">
+                        {{ form.observacoes.errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+
+            <div class="form-check mt-3">
+
+                {{ form.ativo }}
+
+                <label
+                    class="form-check-label"
+                    for="{{ form.ativo.id_for_label }}"
+                >
+                    Cliente ativo
+                </label>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- AÇÕES -->
+    <!-- ===================================================== -->
+
+
+    <div class="form-actions">
+
+
+        <a
+            href="{% url 'clientes' %}"
+            class="btn-secondary"
+        >
+            Cancelar
+        </a>
+
+
+        <button
+            type="submit"
+            class="btn-primary"
+        >
+
+            {% if edicao %}
+                Salvar Alterações
+            {% else %}
+                Salvar Cliente
+            {% endif %}
+
+        </button>
+
+
+    </div>
+
+
+</form>
+
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+    {{ form.media }}
+
+{% endblock %}

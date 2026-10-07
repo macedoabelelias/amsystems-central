@@ -228,3 +228,33 @@ class ClienteAdminForm(forms.ModelForm):
         # ====================================================
 
         return valor
+
+
+# ============================================================
+# FORMULÁRIO DA CENTRAL DE LICENÇA
+# ============================================================
+
+class ClienteForm(ClienteAdminForm):
+
+    class Meta:
+        model = Cliente
+
+        fields = (
+            "tipo_pessoa",
+            "cpf_cnpj",
+            "nome_razao_social",
+            "nome_fantasia",
+            "responsavel",
+            "email",
+            "telefone",
+            "celular",
+            "cep",
+            "logradouro",
+            "numero",
+            "complemento",
+            "bairro",
+            "cidade",
+            "estado",
+            "observacoes",
+            "ativo",
+        )

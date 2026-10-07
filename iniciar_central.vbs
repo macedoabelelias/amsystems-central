@@ -10,4 +10,4 @@ WshShell.Run """" & python & """ """ & manage & """ runserver 127.0.0.1:8001 --n
 
 WScript.Sleep 3000
 
-WshShell.Run "http://127.0.0.1:8001/admin/", 1, False
+WshShell.Run "http://127.0.0.1:8001/", 1, False

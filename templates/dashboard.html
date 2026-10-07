@@ -1,0 +1,556 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard - Central de Licença
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Visão geral da Central de Licença.</p>
+</div>
+
+
+<!-- =========================================================
+     INDICADORES PRINCIPAIS
+========================================================= -->
+
+<div class="row g-4">
+
+    <!-- CLIENTES -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Clientes
+                </span>
+
+                <strong class="stat-value">
+                    {{ total_clientes }}
+                </strong>
+
+                <span class="stat-description">
+                    Clientes ativos
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PLANOS -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                📦
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Planos
+                </span>
+
+                <strong class="stat-value">
+                    {{ total_planos }}
+                </strong>
+
+                <span class="stat-description">
+                    Planos disponíveis
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONTRATOS -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                📄
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Contratos Ativos
+                </span>
+
+                <strong class="stat-value">
+                    {{ contratos_ativos }}
+                </strong>
+
+                <span class="stat-description">
+                    Contratos vigentes
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- LICENÇAS -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                🔑
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Licenças Ativas
+                </span>
+
+                <strong class="stat-value">
+                    {{ licencas_ativas }}
+                </strong>
+
+                <span class="stat-description">
+                    Licenças em operação
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     SEGUNDA LINHA
+========================================================= -->
+
+<div class="row g-4 mt-1">
+
+    <!-- TESTE -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                🧪
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Licenças em Teste
+                </span>
+
+                <strong class="stat-value">
+                    {{ licencas_em_teste }}
+                </strong>
+
+                <span class="stat-description">
+                    Período de avaliação
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ATIVAÇÕES -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                💻
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Ativações Ativas
+                </span>
+
+                <strong class="stat-value">
+                    {{ ativacoes_ativas }}
+                </strong>
+
+                <span class="stat-description">
+                    Máquinas autorizadas
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ESPAÇO RESERVADO -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                ⏳
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Licenças Expirando
+                </span>
+
+                <strong class="stat-value">{{ licencas_expirando }}</strong>
+
+                <span class="stat-description">
+                    Próximos vencimentos
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ESPAÇO RESERVADO -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="dashboard-card dashboard-stat-card">
+
+            <div class="stat-icon">
+                ⚠️
+            </div>
+
+            <div class="stat-content">
+
+                <span class="stat-label">
+                    Suspensas / Bloqueadas
+                </span>
+
+                <strong class="stat-value">{{ licencas_suspensas_bloqueadas }}</strong>
+
+                <span class="stat-description">
+                    Requerem atenção
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     ÚLTIMOS CONTRATOS
+========================================================= -->
+
+<div class="row g-4 mt-1">
+
+    <div class="col-12">
+
+        <div class="dashboard-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h3>Últimos Contratos</h3>
+                    <span>Contratos cadastrados recentemente</span>
+                </div>
+
+                <a href="/admin/contratos/contrato/" class="card-action">
+                    Ver todos
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Contrato</th>
+                            <th>Cliente</th>
+                            <th>Plano</th>
+                            <th>Cobrança</th>
+                            <th>Status</th>
+                            <th>Início</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for contrato in ultimos_contratos %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ contrato.numero }}</strong>
+                            </td>
+
+                            <td>
+                                {{ contrato.cliente.nome_razao_social }}
+                            </td>
+
+                            <td>
+                                {{ contrato.plano.nome }}
+                            </td>
+
+                            <td>
+                                {{ contrato.get_tipo_cobranca_display }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-{{ contrato.status|lower }}">
+                                    {{ contrato.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ contrato.data_inicio|date:"d/m/Y" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Nenhum contrato cadastrado.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     ÚLTIMAS ATIVAÇÕES
+========================================================= -->
+
+<div class="row g-4 mt-1">
+
+    <div class="col-12">
+
+        <div class="dashboard-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h3>Últimas Ativações</h3>
+                    <span>Instalações registradas recentemente</span>
+                </div>
+
+                <a href="/admin/ativacoes/ativacao/" class="card-action">
+                    Ver todas
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Ativação</th>
+                            <th>Licença</th>
+                            <th>Cliente</th>
+                            <th>Computador</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for ativacao in ultimas_ativacoes %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ ativacao.codigo_ativacao }}</strong>
+                            </td>
+
+                            <td>
+                                {{ ativacao.licenca.codigo }}
+                            </td>
+
+                            <td>
+                                {{ ativacao.licenca.cliente.nome_razao_social }}
+                            </td>
+
+                            <td>
+                                {{ ativacao.nome_computador }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-{{ ativacao.status|lower }}">
+                                    {{ ativacao.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ ativacao.data_ativacao|date:"d/m/Y H:i" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Nenhuma ativação cadastrada.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     LICENÇAS PRÓXIMAS DO VENCIMENTO
+========================================================= -->
+
+<div class="row g-4 mt-1">
+
+    <div class="col-12">
+
+        <div class="dashboard-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h3>Licenças Próximas do Vencimento</h3>
+                    <span>Licenças ativas com vencimento nos próximos 30 dias</span>
+                </div>
+
+                <a href="/admin/licencas/licenca/" class="card-action">
+                    Ver todas
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Licença</th>
+                            <th>Cliente</th>
+                            <th>Plano</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Vencimento</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for licenca in licencas_proximas_vencimento %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ licenca.codigo }}</strong>
+                            </td>
+
+                            <td>
+                                {{ licenca.cliente.nome_razao_social }}
+                            </td>
+
+                            <td>
+                                {{ licenca.plano.nome }}
+                            </td>
+
+                            <td>
+                                {{ licenca.get_tipo_display }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-{{ licenca.status|lower }}">
+                                    {{ licenca.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ licenca.data_fim|date:"d/m/Y" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Nenhuma licença próxima do vencimento.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

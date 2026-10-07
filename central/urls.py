@@ -12,11 +12,47 @@ Class-based views
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
     1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path
 
+from .views import (
+    dashboard,
+    clientes,
+    novo_cliente,
+    editar_cliente,
+)
+
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+
+    path(
+        '',
+        dashboard,
+        name='dashboard'
+    ),
+
+    path(
+        'clientes/',
+        clientes,
+        name='clientes'
+    ),
+
+    path(
+        'clientes/novo/',
+        novo_cliente,
+        name='novo_cliente'
+    ),
+
+    path(
+        'clientes/<int:id>/editar/',
+        editar_cliente,
+        name='editar_cliente'
+    ),
+
+    path(
+        'admin/',
+        admin.site.urls
+    ),
 ]
