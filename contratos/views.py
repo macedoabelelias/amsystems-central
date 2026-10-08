@@ -1,3 +1,156 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 
-# Create your views here.
+from .forms import ContratoForm
+from .models import Contrato
+
+
+def listar_contratos(request):
+
+    contratos = Contrato.objects.select_related(
+        "cliente",
+        "plano",
+    ).all()
+
+    busca = request.GET.get("busca", "").strip()
+    status = request.GET.get("status", "").strip()
+
+    if busca:
+        contratos = contratos.filter(
+            numero__icontains=busca
+        ) | contratos.filter(
+            cliente__nome_razao_social__icontains=busca
+        ) | contratos.filter(
+            plano__nome__icontains=busca
+        )
+
+    if status:
+        contratos = contratos.filter(
+            status=status
+        )
+
+    contratos = contratos.order_by(
+        "-criado_em"
+    )
+
+    return render(
+        request,
+        "contratos.html",
+        {
+            "contratos": contratos,
+            "busca": busca,
+            "status": status,
+            "status_choices": Contrato.Status.choices,
+        },
+    )
+
+
+def novo_contrato(request):
+
+    if request.method == "POST":
+
+        form = ContratoForm(
+            request.POST
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            return redirect(
+                "contratos"
+            )
+
+    else:
+
+        form = ContratoForm()
+
+    return render(
+        request,
+        "contrato_form.html",
+        {
+            "form": form,
+            "titulo": "Novo Contrato",
+        },
+    )
+
+
+def visualizar_contrato(request, id):
+
+    contrato = get_object_or_404(
+        Contrato.objects.select_related(
+            "cliente",
+            "plano",
+        ),
+        id=id,
+    )
+
+    return render(
+        request,
+        "contrato_detalhes.html",
+        {
+            "contrato": contrato,
+        },
+    )
+
+
+def editar_contrato(request, id):
+
+    contrato = get_object_or_404(
+        Contrato,
+        id=id,
+    )
+
+    if request.method == "POST":
+
+        form = ContratoForm(
+            request.POST,
+            instance=contrato,
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            return redirect(
+                "contratos"
+            )
+
+    else:
+
+        form = ContratoForm(
+            instance=contrato
+        )
+
+    return render(
+        request,
+        "contrato_form.html",
+        {
+            "form": form,
+            "titulo": "Editar Contrato",
+            "contrato": contrato,
+        },
+    )
+
+
+def excluir_contrato(request, id):
+
+    contrato = get_object_or_404(
+        Contrato,
+        id=id,
+    )
+
+    if request.method == "POST":
+
+        contrato.delete()
+
+        return redirect(
+            "contratos"
+        )
+
+    return render(
+        request,
+        "contrato_confirmar_exclusao.html",
+        {
+            "contrato": contrato,
+        },
+    )

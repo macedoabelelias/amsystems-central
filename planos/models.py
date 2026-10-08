@@ -27,12 +27,6 @@ class Plano(models.Model):
         default=TipoCobranca.AMBOS
     )
 
-    valor_implantacao = models.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        default=0
-    )
-
     valor_mensal = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -44,6 +38,7 @@ class Plano(models.Model):
         decimal_places=2,
         default=0
     )
+
     maximo_maquinas = models.PositiveIntegerField(
         default=1
     )
@@ -66,6 +61,12 @@ class Plano(models.Model):
 
     atualizado_em = models.DateTimeField(
         auto_now=True
+    )
+
+    valor_implantacao = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
     )
 
     def __str__(self):

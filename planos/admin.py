@@ -14,10 +14,11 @@ class PlanoAdmin(admin.ModelAdmin):
         "valor_mensal",
         "valor_anual",
         "maximo_maquinas",
-        "dias_teste",
         "permite_teste",
+        "dias_teste",
         "ativo",
     )
+
     list_filter = (
         "tipo_cobranca",
         "permite_teste",
@@ -32,9 +33,4 @@ class PlanoAdmin(admin.ModelAdmin):
 
     ordering = (
         "nome",
-    )
-
-    readonly_fields = (
-        "criado_em",
-        "atualizado_em",
     )

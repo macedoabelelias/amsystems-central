@@ -1,0 +1,1196 @@
+{% extends "base.html" %}
+
+{% block title %}Licenças - Central de Licença{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .licencas-page {
+        padding: 28px 32px;
+    }
+
+    .licencas-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .licencas-header h1 {
+        margin: 0;
+        color: #172033;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .licencas-header p {
+        margin: 6px 0 0;
+        color: #7a8496;
+        font-size: 14px;
+    }
+
+    .btn-nova-licenca {
+        height: 40px;
+        padding: 0 17px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid #1677ff;
+        border-radius: 8px;
+        background: #1677ff;
+        color: #fff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .15s ease;
+    }
+
+    .btn-nova-licenca:hover {
+        background: #0868e8;
+        border-color: #0868e8;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .btn-nova-licenca svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* =========================================================
+       FILTROS
+    ========================================================= */
+
+    .licencas-filtros {
+        margin-bottom: 22px;
+        padding: 20px;
+        background: #fff;
+        border: 1px solid #e7ebf2;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(24, 39, 75, .04);
+    }
+
+    .licencas-filtros-grid {
+        display: grid;
+        grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(150px, 1fr)) auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .filtro-grupo {
+        min-width: 0;
+    }
+
+    .filtro-grupo label {
+        display: block;
+        margin-bottom: 6px;
+        color: #5e697b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .filtro-input,
+    .filtro-select {
+        width: 100%;
+        height: 38px;
+        padding: 0 11px;
+        box-sizing: border-box;
+        border: 1px solid #dce2eb;
+        border-radius: 7px;
+        background: #fff;
+        color: #263247;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .filtro-input:focus,
+    .filtro-select:focus {
+        border-color: #8ebcff;
+        box-shadow: 0 0 0 3px rgba(22, 119, 255, .08);
+    }
+
+    .filtro-acoes {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-filtrar,
+    .btn-limpar {
+        height: 38px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: .15s ease;
+    }
+
+    .btn-filtrar {
+        border: 1px solid #1677ff;
+        background: #1677ff;
+        color: #fff;
+    }
+
+    .btn-filtrar:hover {
+        background: #0868e8;
+        border-color: #0868e8;
+    }
+
+    .btn-limpar {
+        border: 1px solid #dce2eb;
+        background: #fff;
+        color: #667184;
+    }
+
+    .btn-limpar:hover {
+        background: #f5f7fa;
+        border-color: #cbd4e0;
+        color: #263247;
+    }
+
+    .btn-filtrar svg,
+    .btn-limpar svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* =========================================================
+       CARD DA TABELA
+    ========================================================= */
+
+    .licencas-card {
+        background: #fff;
+        border: 1px solid #e7ebf2;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(24, 39, 75, .04);
+        overflow: hidden;
+    }
+
+    .licencas-card-header {
+        min-height: 68px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .licencas-card-titulo {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .licencas-card-icone {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #eef5ff;
+        color: #2878d8;
+    }
+
+    .licencas-card-icone svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .licencas-card-titulo h2 {
+        margin: 0;
+        color: #263247;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .licencas-card-titulo span {
+        display: block;
+        margin-top: 2px;
+        color: #8a94a5;
+        font-size: 11px;
+    }
+
+    .licencas-contador {
+        color: #7a8496;
+        font-size: 12px;
+    }
+
+    /* =========================================================
+       TABELA
+    ========================================================= */
+
+    .licencas-table-wrapper {
+        overflow-x: hidden;
+    }
+
+    .licencas-table {
+        width: 100%;
+        min-width: 0;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+
+    .licencas-table thead th {
+        height: 43px;
+        padding: 0 14px;
+        background: #f8f9fb;
+        border-bottom: 1px solid #e7ebf2;
+        color: #6c7688;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .licencas-table tbody td {
+        padding: 12px 14px;
+        border-bottom: 1px solid #eef1f5;
+        color: #3d485a;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .licencas-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .licencas-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .licencas-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    .licenca-codigo {
+        color: #1677ff;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .licenca-cliente {
+        color: #263247;
+        font-weight: 600;
+    }
+
+    .licenca-subtexto {
+        display: block;
+        margin-top: 2px;
+        color: #929bab;
+        font-size: 10px;
+        font-weight: 400;
+    }
+
+    .licenca-plano {
+        color: #455166;
+        font-weight: 600;
+    }
+
+    .licenca-contrato {
+        color: #657083;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    /* =========================================================
+       BADGES
+    ========================================================= */
+
+    .licenca-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .badge-teste {
+        background: #fff7e8;
+        border: 1px solid #f2dfb7;
+        color: #b47708;
+    }
+
+    .badge-comercial {
+        background: #eef5ff;
+        border: 1px solid #cfe0ff;
+        color: #2878d8;
+    }
+
+    .badge-ativa {
+        background: #edf9f2;
+        border: 1px solid #ccebd8;
+        color: #24945a;
+    }
+
+    .badge-em-teste {
+        background: #fff7e8;
+        border: 1px solid #f2dfb7;
+        color: #b47708;
+    }
+
+    .badge-suspensa {
+        background: #fff4e9;
+        border: 1px solid #f0d7bc;
+        color: #bd6b1c;
+    }
+
+    .badge-expirada {
+        background: #f2f4f7;
+        border: 1px solid #dfe3e9;
+        color: #697487;
+    }
+
+    .badge-cancelada {
+        background: #fff0f1;
+        border: 1px solid #f2d0d4;
+        color: #d14b5a;
+    }
+
+    .badge-bloqueada {
+        background: #f3efff;
+        border: 1px solid #ddd3f5;
+        color: #7453b6;
+    }
+
+    .licenca-maquinas {
+        color: #3f4b5d;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .licenca-data {
+        color: #667184;
+        white-space: nowrap;
+    }
+
+    /* =========================================================
+       AÇÕES
+    ========================================================= */
+
+    .licenca-acoes {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 5px;
+        white-space: nowrap;
+    }
+
+    .acao-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        flex: 0 0 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            background .15s ease,
+            border-color .15s ease,
+            color .15s ease,
+            transform .15s ease;
+    }
+
+    .acao-btn .acao-icone {
+        width: 14px !important;
+        height: 14px !important;
+        min-width: 14px !important;
+        min-height: 14px !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        overflow: visible;
+        color: currentColor;
+    }
+
+    .acao-btn.visualizar {
+        background: #eef5ff;
+        border: 1px solid #cfe0ff;
+        color: #2878d8;
+    }
+
+    .acao-btn.visualizar:hover {
+        background: #dceaff;
+        border-color: #b8d0f7;
+        color: #1767c1;
+        transform: translateY(-1px);
+    }
+
+    .acao-btn.editar {
+        background: #edf9f2;
+        border: 1px solid #ccebd8;
+        color: #24945a;
+    }
+
+    .acao-btn.editar:hover {
+        background: #daf3e3;
+        border-color: #b7dfc7;
+        color: #187746;
+        transform: translateY(-1px);
+    }
+
+    .acao-btn.excluir {
+        background: #fff0f1;
+        border: 1px solid #f2d0d4;
+        color: #d14b5a;
+    }
+
+    .acao-btn.excluir:hover {
+        background: #fde0e3;
+        border-color: #edb9c0;
+        color: #b83242;
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       ESTADO VAZIO
+    ========================================================= */
+
+    .licencas-vazio {
+        padding: 50px 20px;
+        text-align: center;
+        color: #8a94a5;
+    }
+
+    .licencas-vazio svg {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 12px;
+        color: #b7c0ce;
+    }
+
+    .licencas-vazio strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #5d687a;
+        font-size: 14px;
+    }
+
+    .licencas-vazio span {
+        font-size: 12px;
+    }
+
+    /* =========================================================
+       RESPONSIVO
+    ========================================================= */
+
+    @media (max-width: 1200px) {
+
+        .licencas-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .licencas-table {
+            min-width: 1120px;
+        }
+
+        .licencas-filtros-grid {
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+        }
+
+        .filtro-acoes {
+            grid-column: span 2;
+        }
+    }
+
+    @media (max-width: 700px) {
+
+        .licencas-page {
+            padding: 20px 16px;
+        }
+
+        .licencas-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .btn-nova-licenca {
+            width: 100%;
+        }
+
+        .licencas-filtros-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filtro-acoes {
+            grid-column: auto;
+        }
+
+        .btn-filtrar,
+        .btn-limpar {
+            flex: 1;
+        }
+    }
+
+</style>
+
+
+<div class="licencas-page">
+
+    <!-- =====================================================
+         CABEÇALHO
+    ====================================================== -->
+
+    <div class="licencas-header">
+
+        <div>
+
+            <h1>Licenças</h1>
+
+            <p>
+                Gerencie as licenças de uso dos clientes da Central.
+            </p>
+
+        </div>
+
+        <a
+            href="{% url 'nova_licenca' %}"
+            class="btn-nova-licenca"
+        >
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                <path
+                    d="M12 5v14M5 12h14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
+            Nova Licença
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTROS
+    ====================================================== -->
+
+    <form
+        method="get"
+        class="licencas-filtros"
+    >
+
+        <div class="licencas-filtros-grid">
+
+            <div class="filtro-grupo">
+
+                <label for="id_busca">
+                    Pesquisar
+                </label>
+
+                <input
+                    type="text"
+                    id="id_busca"
+                    name="busca"
+                    value="{{ busca }}"
+                    class="filtro-input"
+                    placeholder="Código, cliente ou plano..."
+                >
+
+            </div>
+
+
+            <div class="filtro-grupo">
+
+                <label for="id_tipo">
+                    Tipo
+                </label>
+
+                <select
+                    id="id_tipo"
+                    name="tipo"
+                    class="filtro-select"
+                >
+
+                    <option value="">
+                        Todos
+                    </option>
+
+                    {% for valor, nome in tipo_choices %}
+
+                        <option
+                            value="{{ valor }}"
+                            {% if tipo == valor %}selected{% endif %}
+                        >
+                            {{ nome }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="filtro-grupo">
+
+                <label for="id_status">
+                    Status
+                </label>
+
+                <select
+                    id="id_status"
+                    name="status"
+                    class="filtro-select"
+                >
+
+                    <option value="">
+                        Todos
+                    </option>
+
+                    {% for valor, nome in status_choices %}
+
+                        <option
+                            value="{{ valor }}"
+                            {% if status == valor %}selected{% endif %}
+                        >
+                            {{ nome }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="filtro-grupo">
+
+                <label for="id_periodicidade">
+                    Periodicidade
+                </label>
+
+                <select
+                    id="id_periodicidade"
+                    name="periodicidade"
+                    class="filtro-select"
+                >
+
+                    <option value="">
+                        Todas
+                    </option>
+
+                    {% for valor, nome in periodicidade_choices %}
+
+                        <option
+                            value="{{ valor }}"
+                            {% if periodicidade == valor %}selected{% endif %}
+                        >
+                            {{ nome }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="filtro-acoes">
+
+                <button
+                    type="submit"
+                    class="btn-filtrar"
+                >
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                        <circle
+                            cx="11"
+                            cy="11"
+                            r="6.5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        />
+
+                        <path
+                            d="m16 16 5 5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                        />
+
+                    </svg>
+
+                    Pesquisar
+
+                </button>
+
+                <a
+                    href="{% url 'licencas' %}"
+                    class="btn-limpar"
+                >
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                        <path
+                            d="M4 6h16M9 6V4h6v2M7 9v10h10V9"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+
+                    </svg>
+
+                    Limpar
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <!-- =====================================================
+         TABELA
+    ====================================================== -->
+
+    <div class="licencas-card">
+
+        <div class="licencas-card-header">
+
+            <div class="licencas-card-titulo">
+
+                <div class="licencas-card-icone">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                        <rect
+                            x="4"
+                            y="4"
+                            width="16"
+                            height="16"
+                            rx="2"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                        />
+
+                        <path
+                            d="M8 9h8M8 13h8M8 17h5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        Lista de Licenças
+                    </h2>
+
+                    <span>
+                        Licenças cadastradas na Central
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="licencas-contador">
+
+                {{ licencas|length }}
+                licença{{ licencas|length|pluralize:"s" }}
+
+            </div>
+
+        </div>
+
+
+        <div class="licencas-table-wrapper">
+
+            <table class="licencas-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Plano</th>
+                        <th>Contrato</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Periodicidade</th>
+                        <th>Máquinas</th>
+                        <th>Início</th>
+                        <th>Ações</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for licenca in licencas %}
+
+                        <tr>
+
+                            <td>
+
+                                <span class="licenca-codigo">
+                                    {{ licenca.codigo }}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="licenca-cliente">
+                                    {{ licenca.cliente.nome_razao_social }}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="licenca-plano">
+                                    {{ licenca.plano.nome }}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                {% if licenca.contrato %}
+
+                                    <span class="licenca-contrato">
+                                        {{ licenca.contrato.numero }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="licenca-subtexto">
+                                        Sem contrato
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if licenca.tipo == "TESTE" %}
+
+                                    <span class="licenca-badge badge-teste">
+                                        Teste
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="licenca-badge badge-comercial">
+                                        Comercial
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if licenca.status == "ATIVA" %}
+
+                                    <span class="licenca-badge badge-ativa">
+                                        Ativa
+                                    </span>
+
+                                {% elif licenca.status == "EM_TESTE" %}
+
+                                    <span class="licenca-badge badge-em-teste">
+                                        Em teste
+                                    </span>
+
+                                {% elif licenca.status == "SUSPENSA" %}
+
+                                    <span class="licenca-badge badge-suspensa">
+                                        Suspensa
+                                    </span>
+
+                                {% elif licenca.status == "EXPIRADA" %}
+
+                                    <span class="licenca-badge badge-expirada">
+                                        Expirada
+                                    </span>
+
+                                {% elif licenca.status == "CANCELADA" %}
+
+                                    <span class="licenca-badge badge-cancelada">
+                                        Cancelada
+                                    </span>
+
+                                {% elif licenca.status == "BLOQUEADA" %}
+
+                                    <span class="licenca-badge badge-bloqueada">
+                                        Bloqueada
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if licenca.periodicidade %}
+
+                                    {{ licenca.get_periodicidade_display }}
+
+                                {% else %}
+
+                                    <span class="licenca-subtexto">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="licenca-maquinas">
+
+                                    {{ licenca.limite_maquinas }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="licenca-data">
+
+                                    {{ licenca.data_inicio|date:"d/m/Y" }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="licenca-acoes">
+
+                                    <a
+                                        href="{% url 'visualizar_licenca' licenca.id %}"
+                                        class="acao-btn visualizar"
+                                        title="Visualizar"
+                                    >
+
+                                        <svg
+                                            class="acao-icone"
+                                            viewBox="0 0 24 24"
+                                            aria-hidden="true"
+                                        >
+
+                                            <path
+                                                d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                            />
+
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="2.5"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                            />
+
+                                        </svg>
+
+                                    </a>
+
+
+                                    <a
+                                        href="{% url 'editar_licenca' licenca.id %}"
+                                        class="acao-btn editar"
+                                        title="Editar"
+                                    >
+
+                                        <svg
+                                            class="acao-icone"
+                                            viewBox="0 0 24 24"
+                                            aria-hidden="true"
+                                        >
+
+                                            <path
+                                                d="m5 16.5-.8 3.3 3.3-.8L18.7 7.8a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 16.5Z"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linejoin="round"
+                                            />
+
+                                            <path
+                                                d="m13.8 5.3 4.9 4.9"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                            />
+
+                                        </svg>
+
+                                    </a>
+
+
+                                    <a
+                                        href="{% url 'excluir_licenca' licenca.id %}"
+                                        class="acao-btn excluir"
+                                        title="Excluir"
+                                    >
+
+                                        <svg
+                                            class="acao-icone"
+                                            viewBox="0 0 24 24"
+                                            aria-hidden="true"
+                                        >
+
+                                            <path
+                                                d="M5 7h14"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                            />
+
+                                            <path
+                                                d="M9 7V4.5h6V7"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+
+                                            <path
+                                                d="M7 7.5 8 20h8l1-12.5"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linejoin="round"
+                                            />
+
+                                            <path
+                                                d="M10 11v5.5M14 11v5.5"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                            />
+
+                                        </svg>
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="10">
+
+                                <div class="licencas-vazio">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+
+                                        <rect
+                                            x="4"
+                                            y="4"
+                                            width="16"
+                                            height="16"
+                                            rx="2"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                        />
+
+                                        <path
+                                            d="M8 9h8M8 13h8M8 17h5"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                        />
+
+                                    </svg>
+
+                                    <strong>
+                                        Nenhuma licença encontrada
+                                    </strong>
+
+                                    <span>
+                                        Tente alterar os filtros ou cadastre uma nova licença.
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,724 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    .plano-detalhes-page {
+        padding: 30px 34px 45px;
+        background: #f4f7f8;
+        min-height: calc(100vh - 70px);
+    }
+
+    .detalhes-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .detalhes-title-area {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .detalhes-title-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: #d8f5f0;
+        color: #079b91;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .detalhes-title-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .detalhes-title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        color: #10242e;
+    }
+
+    .detalhes-subtitle {
+        margin: 5px 0 0;
+        color: #71818a;
+        font-size: 14px;
+    }
+
+    .btn-voltar {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 17px;
+        border: 1px solid #d5dfe3;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #40545e;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-voltar:hover {
+        background: #f8fafb;
+        color: #079b91;
+    }
+
+    .btn-voltar svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .detalhes-card {
+        background: #ffffff;
+        border: 1px solid #e5ecef;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(20, 50, 60, 0.06);
+        overflow: hidden;
+    }
+
+    .detalhes-card-header {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf1f3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .plano-identificacao {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .plano-identificacao-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: #e8f8f6;
+        color: #079b91;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .plano-identificacao-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .plano-codigo {
+        margin: 0 0 3px;
+        color: #079b91;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .6px;
+    }
+
+    .plano-nome {
+        margin: 0;
+        color: #10242e;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .badge-status.ativo {
+        background: #e0f6eb;
+        color: #168153;
+    }
+
+    .badge-status.inativo {
+        background: #f3e7e7;
+        color: #a14848;
+    }
+
+    .badge-status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .detalhes-body {
+        padding: 28px 25px;
+    }
+
+    .secao-titulo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #edf1f3;
+        color: #18313c;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .secao-titulo svg {
+        width: 18px;
+        height: 18px;
+        color: #079b91;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .info-item {
+        padding: 16px;
+        border: 1px solid #e8eef0;
+        border-radius: 11px;
+        background: #fbfcfc;
+    }
+
+    .info-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #7b8b93;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: #1c3039;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .descricao-box {
+        margin-bottom: 30px;
+        padding: 17px 18px;
+        border: 1px solid #e8eef0;
+        border-radius: 11px;
+        background: #fbfcfc;
+        color: #52636c;
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .valores-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .valor-card {
+        padding: 19px;
+        border: 1px solid #e8eef0;
+        border-radius: 12px;
+        background: #ffffff;
+    }
+
+    .valor-label {
+        color: #7b8b93;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .valor {
+        color: #10242e;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .valor small {
+        color: #7b8b93;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .detalhes-footer {
+        padding: 18px 25px;
+        border-top: 1px solid #edf1f3;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        background: #fbfcfc;
+    }
+
+    .btn-editar-plano {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 17px;
+        border-radius: 9px;
+        background: #079b91;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-editar-plano:hover {
+        background: #07877f;
+        color: #ffffff;
+    }
+
+    .btn-editar-plano svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    @media (max-width: 900px) {
+
+        .info-grid,
+        .valores-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+    }
+
+    @media (max-width: 650px) {
+
+        .plano-detalhes-page {
+            padding: 20px 14px 30px;
+        }
+
+        .detalhes-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .info-grid,
+        .valores-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+
+<div class="plano-detalhes-page">
+
+    <div class="detalhes-header">
+
+        <div class="detalhes-title-area">
+
+            <div class="detalhes-title-icon">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M4 7.5 12 3l8 4.5-8 4.5L4 7.5Z"/>
+                    <path d="M4 12l8 4.5 8-4.5"/>
+                    <path d="M4 16.5 12 21l8-4.5"/>
+                </svg>
+
+            </div>
+
+            <div>
+
+                <h1 class="detalhes-title">
+                    Detalhes do Plano
+                </h1>
+
+                <p class="detalhes-subtitle">
+                    Visualize as informações comerciais e configurações do plano.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <a
+            href="{% url 'planos' %}"
+            class="btn-voltar"
+        >
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M19 12H5"/>
+                <path d="m12 19-7-7 7-7"/>
+            </svg>
+
+            Voltar para Planos
+
+        </a>
+
+    </div>
+
+
+    <div class="detalhes-card">
+
+        <div class="detalhes-card-header">
+
+            <div class="plano-identificacao">
+
+                <div class="plano-identificacao-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>
+                        <path d="m4 7.5 8 4.5 8-4.5"/>
+                        <path d="M12 12v9"/>
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <p class="plano-codigo">
+                        {{ plano.codigo }}
+                    </p>
+
+                    <h2 class="plano-nome">
+                        {{ plano.nome }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            {% if plano.ativo %}
+
+                <span class="badge-status ativo">
+                    Ativo
+                </span>
+
+            {% else %}
+
+                <span class="badge-status inativo">
+                    Inativo
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="detalhes-body">
+
+
+            <h3 class="secao-titulo">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5"/>
+                    <path d="M12 8h.01"/>
+                </svg>
+
+                Informações Básicas
+
+            </h3>
+
+
+            <div class="info-grid">
+
+                <div class="info-item">
+
+                    <span class="info-label">
+                        Código
+                    </span>
+
+                    <span class="info-value">
+                        {{ plano.codigo }}
+                    </span>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <span class="info-label">
+                        Tipo de Cobrança
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if plano.tipo_cobranca == "MENSAL" %}
+                            Mensal
+                        {% elif plano.tipo_cobranca == "ANUAL" %}
+                            Anual
+                        {% else %}
+                            Mensal e Anual
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <span class="info-label">
+                        Máximo de Máquinas
+                    </span>
+
+                    <span class="info-value">
+                        {{ plano.maximo_maquinas }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <h3 class="secao-titulo">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M4 5h16"/>
+                    <path d="M4 12h16"/>
+                    <path d="M4 19h16"/>
+                </svg>
+
+                Descrição
+
+            </h3>
+
+
+            <div class="descricao-box">
+
+                {% if plano.descricao %}
+
+                    {{ plano.descricao|linebreaksbr }}
+
+                {% else %}
+
+                    <span style="color:#9aa8ae;">
+                        Nenhuma descrição cadastrada para este plano.
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <h3 class="secao-titulo">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                    <path d="M7 9h10"/>
+                    <path d="M7 13h6"/>
+                </svg>
+
+                Valores
+
+            </h3>
+
+
+            <div class="valores-grid">
+
+                <div class="valor-card">
+
+                    <div class="valor-label">
+                        Valor de Implantação
+                    </div>
+
+                    <div class="valor">
+                        R$ {{ plano.valor_implantacao|floatformat:2 }}
+                    </div>
+
+                </div>
+
+
+                <div class="valor-card">
+
+                    <div class="valor-label">
+                        Valor Mensal
+                    </div>
+
+                    <div class="valor">
+                        R$ {{ plano.valor_mensal|floatformat:2 }}
+                        <small>/ mês</small>
+                    </div>
+
+                </div>
+
+
+                <div class="valor-card">
+
+                    <div class="valor-label">
+                        Valor Anual
+                    </div>
+
+                    <div class="valor">
+                        R$ {{ plano.valor_anual|floatformat:2 }}
+                        <small>/ ano</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <h3 class="secao-titulo">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M12 3v18"/>
+                    <path d="M5 8h14"/>
+                    <path d="M5 16h14"/>
+                </svg>
+
+                Período de Teste
+
+            </h3>
+
+
+            <div class="info-grid">
+
+                <div class="info-item">
+
+                    <span class="info-label">
+                        Período de Teste
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if plano.permite_teste %}
+                            Permitido
+                        {% else %}
+                            Não permitido
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <span class="info-label">
+                        Dias de Teste
+                    </span>
+
+                    <span class="info-value">
+                        {{ plano.dias_teste }} dias
+                    </span>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <span class="info-label">
+                        Situação
+                    </span>
+
+                    <span class="info-value">
+
+                        {% if plano.ativo %}
+                            Plano ativo
+                        {% else %}
+                            Plano inativo
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="detalhes-footer">
+
+            <a
+                href="{% url 'planos' %}"
+                class="btn-voltar"
+            >
+                Voltar
+            </a>
+
+            <a
+                href="{% url 'editar_plano' plano.id %}"
+                class="btn-editar-plano"
+            >
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"/>
+                </svg>
+
+                Editar Plano
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.utils import timezone
 
 from clientes.models import Cliente
@@ -8,6 +8,8 @@ from planos.models import Plano
 from contratos.models import Contrato
 from licencas.models import Licenca
 from ativacoes.models import Ativacao
+
+from planos.forms import PlanoForm
 
 
 def dashboard(request):
@@ -210,4 +212,68 @@ def editar_cliente(request, id):
         request,
         "cliente_form.html",
         contexto
+    )
+
+def planos(request):
+
+    planos = Plano.objects.all()
+
+    busca = request.GET.get("busca", "").strip()
+    status = request.GET.get("status", "").strip()
+
+    if busca:
+        from django.db.models import Q
+
+        planos = planos.filter(
+            Q(codigo__icontains=busca)
+            | Q(nome__icontains=busca)
+            | Q(descricao__icontains=busca)
+        )
+
+    if status == "ativos":
+        planos = planos.filter(ativo=True)
+
+    elif status == "inativos":
+        planos = planos.filter(ativo=False)
+
+    planos = planos.order_by("nome")
+
+    contexto = {
+        "planos": planos,
+        "busca": busca,
+        "status": status,
+    }
+
+    return render(
+        request,
+        "planos.html",
+        contexto
+    )
+
+# ============================================================
+# NOVO PLANO
+# ============================================================
+
+def novo_plano(request):
+
+    if request.method == "POST":
+
+        form = PlanoForm(request.POST)
+
+        if form.is_valid():
+
+            form.save()
+
+            return redirect("planos")
+
+    else:
+
+        form = PlanoForm()
+
+    return render(
+        request,
+        "plano_form.html",
+        {
+            "form": form,
+        }
     )

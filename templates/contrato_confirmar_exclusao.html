@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    .contrato-exclusao-page {
+        padding: 28px 32px;
+    }
+
+    .contrato-exclusao-header {
+        margin-bottom: 24px;
+    }
+
+    .contrato-exclusao-header h1 {
+        margin: 0;
+        color: #172033;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .contrato-exclusao-header p {
+        margin: 6px 0 0;
+        color: #7a8496;
+        font-size: 14px;
+    }
+
+    .contrato-exclusao-card {
+        max-width: 650px;
+        margin: 45px auto;
+
+        padding: 35px;
+
+        background: #ffffff;
+
+        border: 1px solid #e7ebf2;
+        border-radius: 14px;
+
+        box-shadow: 0 4px 18px rgba(24, 39, 75, .05);
+
+        text-align: center;
+    }
+
+    .exclusao-icone {
+        width: 64px;
+        height: 64px;
+
+        margin: 0 auto 20px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+
+        background: #fff0f1;
+        color: #d14b5a;
+    }
+
+    .exclusao-icone svg {
+        width: 29px;
+        height: 29px;
+    }
+
+    .contrato-exclusao-card h2 {
+        margin: 0 0 10px;
+
+        color: #263247;
+
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .contrato-exclusao-card p {
+        margin: 0 auto 8px;
+
+        max-width: 500px;
+
+        color: #6d7789;
+
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .contrato-exclusao-destaque {
+        display: inline-block;
+
+        margin: 15px 0 20px;
+
+        padding: 10px 18px;
+
+        border-radius: 8px;
+
+        background: #f8f9fb;
+
+        color: #1677ff;
+
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .contrato-exclusao-alerta {
+        margin: 20px 0 25px;
+
+        padding: 12px 15px;
+
+        border: 1px solid #f2d0d4;
+        border-radius: 8px;
+
+        background: #fff7f8;
+
+        color: #b83242;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .contrato-exclusao-acoes {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+    }
+
+    .btn-exclusao {
+        height: 40px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 7px;
+
+        padding: 0 20px;
+
+        border-radius: 8px;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        text-decoration: none;
+
+        box-sizing: border-box;
+
+        cursor: pointer;
+
+        transition:
+            background .15s ease,
+            border-color .15s ease,
+            color .15s ease,
+            transform .15s ease;
+    }
+
+    .btn-exclusao:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-exclusao-cancelar {
+        border: 1px solid #dce2eb;
+
+        background: #ffffff;
+
+        color: #5f6b7d;
+    }
+
+    .btn-exclusao-cancelar:hover {
+        background: #f4f6f9;
+
+        border-color: #cbd4e0;
+
+        color: #263247;
+    }
+
+    .btn-exclusao-confirmar {
+        border: 1px solid #d14b5a;
+
+        background: #d14b5a;
+
+        color: #ffffff;
+    }
+
+    .btn-exclusao-confirmar:hover {
+        border-color: #b83242;
+
+        background: #b83242;
+    }
+
+    @media (max-width: 700px) {
+
+        .contrato-exclusao-page {
+            padding: 20px 16px;
+        }
+
+        .contrato-exclusao-card {
+            margin: 25px auto;
+            padding: 25px 20px;
+        }
+
+        .contrato-exclusao-acoes {
+            flex-direction: column;
+        }
+
+        .btn-exclusao {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+
+<div class="contrato-exclusao-page">
+
+
+    <div class="contrato-exclusao-header">
+
+        <h1>
+            Excluir Contrato
+        </h1>
+
+        <p>
+            Confirme a exclusão do contrato selecionado.
+        </p>
+
+    </div>
+
+
+    <div class="contrato-exclusao-card">
+
+
+        <div class="exclusao-icone">
+
+            <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+            >
+                <path
+                    d="M5 7h14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                />
+
+                <path
+                    d="M9 7V4.5h6V7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+
+                <path
+                    d="M7 7.5 8 20h8l1-12.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                />
+
+                <path
+                    d="M10 11v5.5M14 11v5.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                />
+            </svg>
+
+        </div>
+
+
+        <h2>
+            Deseja excluir este contrato?
+        </h2>
+
+
+        <p>
+            Você está prestes a excluir o contrato abaixo:
+        </p>
+
+
+        <div class="contrato-exclusao-destaque">
+            {{ contrato.numero }}
+        </div>
+
+
+        <p>
+            Cliente:
+            <strong>
+                {{ contrato.cliente.nome_razao_social }}
+            </strong>
+        </p>
+
+
+        <div class="contrato-exclusao-alerta">
+
+            Esta ação não poderá ser desfeita.
+            Os dados do contrato serão removidos permanentemente.
+
+        </div>
+
+
+        <form
+            method="post"
+        >
+
+            {% csrf_token %}
+
+            <div class="contrato-exclusao-acoes">
+
+
+                <a
+                    href="{% url 'contratos' %}"
+                    class="btn-exclusao btn-exclusao-cancelar"
+                >
+                    Cancelar
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="btn-exclusao btn-exclusao-confirmar"
+                >
+                    Excluir Contrato
+                </button>
+
+
+            </div>
+
+        </form>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

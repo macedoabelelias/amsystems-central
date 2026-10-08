@@ -1,0 +1,1054 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* ============================================================
+       PÁGINA
+       ============================================================ */
+
+    .contrato-form-page {
+        padding: 28px 32px;
+    }
+
+
+    /* ============================================================
+       CABEÇALHO
+       ============================================================ */
+
+    .contrato-form-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        margin-bottom: 24px;
+    }
+
+    .contrato-form-title h1 {
+        margin: 0;
+
+        color: #172033;
+
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .contrato-form-title p {
+        margin: 6px 0 0;
+
+        color: #7a8496;
+
+        font-size: 14px;
+    }
+
+
+    /* ============================================================
+       BOTÃO VOLTAR
+       ============================================================ */
+
+    .btn-voltar-contratos {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+
+        height: 40px;
+
+        padding: 0 15px;
+
+        border: 1px solid #dce2eb;
+        border-radius: 8px;
+
+        background: #ffffff;
+        color: #5f6b7d;
+
+        text-decoration: none;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        transition:
+            background .15s ease,
+            border-color .15s ease,
+            color .15s ease;
+    }
+
+    .btn-voltar-contratos:hover {
+        background: #f4f6f9;
+        border-color: #cbd4e0;
+        color: #263247;
+    }
+
+
+    /* ============================================================
+       CARD
+       ============================================================ */
+
+    .contrato-form-card {
+        max-width: 1100px;
+
+        margin: 0 auto;
+
+        background: #ffffff;
+
+        border: 1px solid #e7ebf2;
+        border-radius: 14px;
+
+        box-shadow: 0 4px 18px rgba(24, 39, 75, .05);
+
+        overflow: hidden;
+    }
+
+
+    /* ============================================================
+       SEÇÕES
+       ============================================================ */
+
+    .contrato-form-section {
+        padding: 24px 26px;
+
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .contrato-form-section:last-of-type {
+        border-bottom: 0;
+    }
+
+    .contrato-form-section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        margin-bottom: 20px;
+    }
+
+    .contrato-form-section-icon {
+        width: 34px;
+        height: 34px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 8px;
+
+        background: #eef5ff;
+        color: #1677ff;
+
+        font-size: 14px;
+    }
+
+    .contrato-form-section-icon .secao-icone {
+        width: 17px;
+        height: 17px;
+
+        display: block;
+
+        color: currentColor;
+
+        overflow: visible;
+    }
+
+    .contrato-form-section-title h2 {
+        margin: 0;
+
+        color: #263247;
+
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .contrato-form-section-title p {
+        margin: 2px 0 0;
+
+        color: #8a94a6;
+
+        font-size: 12px;
+    }
+
+
+    /* ============================================================
+       GRID
+       ============================================================ */
+
+    .contrato-form-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 18px 20px;
+    }
+
+    .contrato-form-grid.tres-colunas {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .contrato-form-field {
+        min-width: 0;
+    }
+
+    .contrato-form-field.full {
+        grid-column: 1 / -1;
+    }
+
+
+    /* ============================================================
+       LABELS
+       ============================================================ */
+
+    .contrato-form-field label {
+        display: block;
+
+        margin-bottom: 7px;
+
+        color: #354052;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .campo-obrigatorio {
+        color: #d14b5a;
+    }
+
+
+    /* ============================================================
+       INPUTS
+       ============================================================ */
+
+    .contrato-form-input,
+    .contrato-form-select,
+    .contrato-form-textarea {
+
+        width: 100%;
+
+        box-sizing: border-box;
+
+        border: 1px solid #dce2eb;
+        border-radius: 8px;
+
+        background: #ffffff;
+        color: #263247;
+
+        font-family: inherit;
+        font-size: 13px;
+
+        outline: none;
+
+        transition:
+            border-color .15s ease,
+            box-shadow .15s ease;
+    }
+
+    .contrato-form-input,
+    .contrato-form-select {
+
+        height: 42px;
+
+        padding: 0 12px;
+    }
+
+    .contrato-form-textarea {
+
+        min-height: 120px;
+
+        padding: 12px;
+
+        resize: vertical;
+
+        line-height: 1.5;
+    }
+
+    .contrato-form-input::placeholder,
+    .contrato-form-textarea::placeholder {
+        color: #a1a9b7;
+    }
+
+    .contrato-form-input:focus,
+    .contrato-form-select:focus,
+    .contrato-form-textarea:focus {
+
+        border-color: #1677ff;
+
+        box-shadow:
+            0 0 0 3px rgba(22, 119, 255, .10);
+    }
+
+
+    /* ============================================================
+       CHECKBOX
+       ============================================================ */
+
+    .contrato-form-checkbox {
+
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        min-height: 42px;
+    }
+
+    .contrato-form-checkbox input {
+
+        width: 17px;
+        height: 17px;
+
+        accent-color: #1677ff;
+    }
+
+    .contrato-form-checkbox label {
+
+        margin: 0;
+
+        font-size: 13px;
+        font-weight: 500;
+
+        color: #5f6b7d;
+    }
+
+
+    /* ============================================================
+       AJUDA
+       ============================================================ */
+
+    .contrato-form-help {
+
+        margin-top: 6px;
+
+        color: #8a94a6;
+
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+
+    /* ============================================================
+       ERROS
+       ============================================================ */
+
+    .contrato-form-errors {
+
+        margin-bottom: 20px;
+
+        padding: 14px 16px;
+
+        border: 1px solid #f2c8ce;
+        border-radius: 9px;
+
+        background: #fff1f3;
+        color: #b83242;
+
+        font-size: 13px;
+    }
+
+    .contrato-form-errors strong {
+        display: block;
+
+        margin-bottom: 6px;
+    }
+
+    .campo-erro {
+
+        border-color: #d14b5a !important;
+
+        box-shadow:
+            0 0 0 3px rgba(209, 75, 90, .08) !important;
+    }
+
+    .erro-campo {
+
+        margin-top: 5px;
+
+        color: #c0394b;
+
+        font-size: 11px;
+    }
+
+
+    /* ============================================================
+       RODAPÉ DO FORMULÁRIO
+       ============================================================ */
+
+    .contrato-form-footer {
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 10px;
+
+        padding: 18px 26px;
+
+        background: #fbfcfe;
+
+        border-top: 1px solid #edf0f5;
+    }
+
+
+    /* ============================================================
+       BOTÃO CANCELAR
+       ============================================================ */
+
+    .btn-cancelar-contrato {
+
+        height: 40px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 0 18px;
+
+        border: 1px solid #dce2eb;
+        border-radius: 8px;
+
+        background: #ffffff;
+        color: #5f6b7d;
+
+        text-decoration: none;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        transition:
+            background .15s ease,
+            border-color .15s ease,
+            color .15s ease;
+    }
+
+    .btn-cancelar-contrato:hover {
+
+        background: #f4f6f9;
+
+        border-color: #cbd4e0;
+
+        color: #263247;
+    }
+
+
+    /* ============================================================
+       BOTÃO SALVAR
+       ============================================================ */
+
+    .btn-salvar-contrato {
+
+        height: 40px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 0 20px;
+
+        border: 0;
+        border-radius: 8px;
+
+        background: #1677ff;
+        color: #ffffff;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            background .15s ease,
+            transform .15s ease;
+    }
+
+    .btn-salvar-contrato:hover {
+
+        background: #0867e8;
+
+        transform: translateY(-1px);
+    }
+
+
+    /* ============================================================
+       RESPONSIVO
+       ============================================================ */
+
+    @media (max-width: 900px) {
+
+        .contrato-form-page {
+            padding: 20px 16px;
+        }
+
+        .contrato-form-header {
+            align-items: flex-start;
+
+            gap: 15px;
+
+            flex-direction: column;
+        }
+
+        .contrato-form-card {
+            max-width: none;
+        }
+
+        .contrato-form-grid,
+        .contrato-form-grid.tres-colunas {
+
+            grid-template-columns: 1fr;
+        }
+
+        .contrato-form-field.full {
+            grid-column: auto;
+        }
+
+    }
+</style>
+
+
+<div class="contrato-form-page">
+
+
+    <!-- ============================================================
+         CABEÇALHO
+         ============================================================ -->
+
+    <div class="contrato-form-header">
+
+        <div class="contrato-form-title">
+
+            <h1>
+                {{ titulo }}
+            </h1>
+
+            <p>
+                {% if contrato %}
+                Atualize as informações e condições do contrato.
+                {% else %}
+                Cadastre um novo contrato para um cliente.
+                {% endif %}
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'contratos' %}" class="btn-voltar-contratos">
+            ← Voltar para Contratos
+        </a>
+
+    </div>
+
+
+    <!-- ============================================================
+         CARD DO FORMULÁRIO
+         ============================================================ -->
+
+    <div class="contrato-form-card">
+
+
+        <form method="post" novalidate>
+
+            {% csrf_token %}
+
+
+            <!-- ====================================================
+                 ERROS GERAIS
+                 ==================================================== -->
+
+            {% if form.non_field_errors %}
+
+            <div class="contrato-form-section">
+
+                <div class="contrato-form-errors">
+
+                    <strong>
+                        Não foi possível salvar o contrato.
+                    </strong>
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ====================================================
+                 IDENTIFICAÇÃO
+                 ==================================================== -->
+
+            <div class="contrato-form-section">
+
+                <div class="contrato-form-section-title">
+
+                    <div class="contrato-form-section-icon">
+                        <svg viewBox="0 0 24 24" class="secao-icone" aria-hidden="true">
+                            <path d="M6 3.5h8l4 4V20.5H6V3.5Z" fill="none" stroke="currentColor" stroke-width="1.7"
+                                stroke-linejoin="round" />
+                            <path d="M14 3.5v4h4" fill="none" stroke="currentColor" stroke-width="1.7"
+                                stroke-linejoin="round" />
+                            <path d="M9 12h6M9 15.5h6" fill="none" stroke="currentColor" stroke-width="1.7"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Identificação do Contrato
+                        </h2>
+
+                        <p>
+                            Informações principais do contrato.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="contrato-form-grid">
+
+
+                    <!-- Número -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.numero.id_for_label }}">
+
+                            Número do Contrato
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.numero }}
+
+                        {% if form.numero.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.numero.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Cliente -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.cliente.id_for_label }}">
+
+                            Cliente
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.cliente }}
+
+                        {% if form.cliente.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.cliente.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Plano -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.plano.id_for_label }}">
+
+                            Plano
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.plano }}
+
+                        {% if form.plano.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.plano.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Tipo de cobrança -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.tipo_cobranca.id_for_label }}">
+
+                            Tipo de Cobrança
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.tipo_cobranca }}
+
+                        {% if form.tipo_cobranca.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.tipo_cobranca.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ====================================================
+                 CONDIÇÕES COMERCIAIS
+                 ==================================================== -->
+
+            <div class="contrato-form-section">
+
+                <div class="contrato-form-section-title">
+
+                    <div class="contrato-form-section-icon">
+                        <svg viewBox="0 0 24 24" class="secao-icone" aria-hidden="true">
+                            <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+                            <path d="M12 7v10" fill="none" stroke="currentColor" stroke-width="1.7"
+                                stroke-linecap="round" />
+                            <path
+                                d="M15 9.2c-.6-.8-1.5-1.2-2.8-1.2-1.5 0-2.5.7-2.5 1.8 0 1.1.9 1.6 2.6 2 1.7.4 2.7.9 2.7 2.1 0 1.2-1.1 2.1-2.8 2.1-1.3 0-2.3-.4-3-1.3"
+                                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Condições Comerciais
+                        </h2>
+
+                        <p>
+                            Valores definidos para este contrato.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="contrato-form-grid tres-colunas">
+
+
+                    <!-- Implantação -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.valor_implantacao.id_for_label }}">
+
+                            Valor de Implantação
+
+                        </label>
+
+                        {{ form.valor_implantacao }}
+
+                        <div class="contrato-form-help">
+                            Valor cobrado pela implantação do sistema.
+                        </div>
+
+                        {% if form.valor_implantacao.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.valor_implantacao.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Recorrente -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.valor_recorrente.id_for_label }}">
+
+                            Valor Recorrente
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.valor_recorrente }}
+
+                        <div class="contrato-form-help">
+                            Valor mensal ou anual conforme a cobrança.
+                        </div>
+
+                        {% if form.valor_recorrente.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.valor_recorrente.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Status -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.status.id_for_label }}">
+
+                            Status
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.status }}
+
+                        {% if form.status.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.status.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ====================================================
+                 PERÍODO E ASSINATURA
+                 ==================================================== -->
+
+            <div class="contrato-form-section">
+
+                <div class="contrato-form-section-title">
+
+                    <div class="contrato-form-section-icon">
+                        <svg viewBox="0 0 24 24" class="secao-icone" aria-hidden="true">
+                            <rect x="4" y="5.5" width="16" height="15" rx="2" fill="none" stroke="currentColor"
+                                stroke-width="1.7" />
+                            <path d="M8 3.5v4M16 3.5v4M4 9.5h16" fill="none" stroke="currentColor" stroke-width="1.7"
+                                stroke-linecap="round" />
+                            <path d="M8 13h3M8 16.5h3M14 13h2M14 16.5h2" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Período e Assinatura
+                        </h2>
+
+                        <p>
+                            Datas relacionadas à vigência do contrato.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="contrato-form-grid tres-colunas">
+
+
+                    <!-- Início -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.data_inicio.id_for_label }}">
+
+                            Data de Início
+
+                            <span class="campo-obrigatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        {{ form.data_inicio }}
+
+                        {% if form.data_inicio.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.data_inicio.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Fim -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.data_fim.id_for_label }}">
+
+                            Data de Fim
+
+                        </label>
+
+                        {{ form.data_fim }}
+
+                        <div class="contrato-form-help">
+                            Deixe em branco caso o contrato não tenha data de término.
+                        </div>
+
+                        {% if form.data_fim.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.data_fim.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Assinatura -->
+
+                    <div class="contrato-form-field">
+
+                        <label for="{{ form.data_assinatura.id_for_label }}">
+
+                            Data de Assinatura
+
+                        </label>
+
+                        {{ form.data_assinatura }}
+
+                        {% if form.data_assinatura.errors %}
+
+                        <div class="erro-campo">
+                            {{ form.data_assinatura.errors|striptags }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ====================================================
+                 OBSERVAÇÕES
+                 ==================================================== -->
+
+            <div class="contrato-form-section">
+
+                <div class="contrato-form-section-title">
+
+                    <div class="contrato-form-section-icon">
+                        <svg viewBox="0 0 24 24" class="secao-icone" aria-hidden="true">
+                            <path d="M5 6h14M5 10h14M5 14h10M5 18h7" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Observações
+                        </h2>
+
+                        <p>
+                            Informações adicionais sobre o contrato.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="contrato-form-field">
+
+                    <label for="{{ form.observacoes.id_for_label }}">
+
+                        Observações
+
+                    </label>
+
+                    {{ form.observacoes }}
+
+                    {% if form.observacoes.errors %}
+
+                    <div class="erro-campo">
+                        {{ form.observacoes.errors|striptags }}
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ====================================================
+                 RODAPÉ
+                 ==================================================== -->
+
+            <div class="contrato-form-footer">
+
+                <a href="{% url 'contratos' %}" class="btn-cancelar-contrato">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn-salvar-contrato">
+                    <i class="fas fa-check"></i>
+
+                    {% if contrato %}
+                    Salvar Alterações
+                    {% else %}
+                    Salvar Contrato
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

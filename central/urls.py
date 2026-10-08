@@ -1,19 +1,3 @@
-"""
-URL configuration for central project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-"""
-
 from django.contrib import admin
 from django.urls import path
 
@@ -22,37 +6,151 @@ from .views import (
     clientes,
     novo_cliente,
     editar_cliente,
+    planos,
+    novo_plano,
+)
+
+from planos.views import (
+    visualizar_plano,
+    editar_plano,
+    excluir_plano,
+)
+
+from contratos.views import (
+    listar_contratos,
+    novo_contrato,
+    visualizar_contrato,
+    editar_contrato,
+    excluir_contrato,
+)
+
+from licencas.views import (
+    listar_licencas,
+    nova_licenca,
+    visualizar_licenca,
+    editar_licenca,
+    excluir_licenca,
 )
 
 
 urlpatterns = [
 
     path(
-        '',
+        "",
         dashboard,
-        name='dashboard'
+        name="dashboard",
     ),
 
     path(
-        'clientes/',
+        "clientes/",
         clientes,
-        name='clientes'
+        name="clientes",
     ),
 
     path(
-        'clientes/novo/',
+        "clientes/novo/",
         novo_cliente,
-        name='novo_cliente'
+        name="novo_cliente",
     ),
 
     path(
-        'clientes/<int:id>/editar/',
+        "clientes/<int:id>/editar/",
         editar_cliente,
-        name='editar_cliente'
+        name="editar_cliente",
     ),
 
     path(
-        'admin/',
-        admin.site.urls
+        "planos/",
+        planos,
+        name="planos",
+    ),
+
+    path(
+        "planos/novo/",
+        novo_plano,
+        name="novo_plano",
+    ),
+
+    path(
+        "planos/<int:id>/visualizar/",
+        visualizar_plano,
+        name="visualizar_plano",
+    ),
+
+    path(
+        "planos/<int:id>/editar/",
+        editar_plano,
+        name="editar_plano",
+    ),
+
+    path(
+        "planos/<int:id>/excluir/",
+        excluir_plano,
+        name="excluir_plano",
+    ),
+
+    path(
+        "contratos/",
+        listar_contratos,
+        name="contratos",
+    ),
+
+    path(
+        "contratos/novo/",
+        novo_contrato,
+        name="novo_contrato",
+    ),
+
+    path(
+        "contratos/<int:id>/visualizar/",
+        visualizar_contrato,
+        name="visualizar_contrato",
+    ),
+
+    path(
+        "contratos/<int:id>/editar/",
+        editar_contrato,
+        name="editar_contrato",
+    ),
+
+    path(
+        "contratos/<int:id>/excluir/",
+        excluir_contrato,
+        name="excluir_contrato",
+    ),
+
+        path(
+        "licencas/",
+        listar_licencas,
+        name="licencas",
+    ),
+
+    path(
+        "licencas/novo/",
+        nova_licenca,
+        name="nova_licenca",
+    ),
+
+    path(
+        "licencas/<int:id>/visualizar/",
+        visualizar_licenca,
+        name="visualizar_licenca",
+    ),
+
+    path(
+        "licencas/<int:id>/editar/",
+        editar_licenca,
+        name="editar_licenca",
+    ),
+
+    path(
+        "licencas/<int:id>/excluir/",
+        excluir_licenca,
+        name="excluir_licenca",
+    ),
+
+    path(
+        "admin/",
+        admin.site.urls,
     ),
 ]

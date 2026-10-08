@@ -1,0 +1,980 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    /* ============================================================
+       PÁGINA
+       ============================================================ */
+
+    .contratos-page {
+        padding: 28px 32px;
+    }
+
+
+    /* ============================================================
+       CABEÇALHO
+       ============================================================ */
+
+    .contratos-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+    }
+
+    .contratos-title-area h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #172033;
+    }
+
+    .contratos-title-area p {
+        margin: 6px 0 0;
+        color: #7a8496;
+        font-size: 14px;
+    }
+
+
+    /* ============================================================
+       BOTÃO NOVO CONTRATO
+       ============================================================ */
+
+    .btn-novo-contrato {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 9px;
+
+        background: #1677ff;
+        color: #ffffff;
+
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+
+        transition:
+            background .2s ease,
+            transform .2s ease;
+    }
+
+    .btn-novo-contrato:hover {
+        background: #0867e8;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+
+    /* ============================================================
+       CARD PRINCIPAL
+       ============================================================ */
+
+    .contratos-card {
+        background: #ffffff;
+        border: 1px solid #e7ebf2;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(24, 39, 75, .05);
+        overflow: hidden;
+    }
+
+
+    /* ============================================================
+       FILTROS
+       ============================================================ */
+
+    .contratos-filtros {
+        padding: 18px 20px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+    .contratos-filtros form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .contratos-filtro-input,
+    .contratos-filtro-select {
+        height: 40px;
+
+        border: 1px solid #dce2eb;
+        border-radius: 8px;
+
+        background: #ffffff;
+        color: #263247;
+
+        font-size: 13px;
+
+        padding: 0 12px;
+
+        outline: none;
+
+        box-sizing: border-box;
+    }
+
+    .contratos-filtro-input {
+        width: 300px;
+    }
+
+    .contratos-filtro-select {
+        min-width: 190px;
+    }
+
+    .contratos-filtro-input:focus,
+    .contratos-filtro-select:focus {
+        border-color: #1677ff;
+        box-shadow: 0 0 0 3px rgba(22, 119, 255, .10);
+    }
+
+
+    /* ============================================================
+       BOTÃO FILTRAR
+       ============================================================ */
+
+    .btn-filtrar {
+        height: 40px;
+
+        padding: 0 17px;
+
+        border: 0;
+        border-radius: 8px;
+
+        background: #172033;
+        color: #ffffff;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            background .15s ease,
+            transform .15s ease;
+    }
+
+    .btn-filtrar:hover {
+        background: #0d1525;
+        transform: translateY(-1px);
+    }
+
+
+    /* ============================================================
+       BOTÃO LIMPAR
+       ============================================================ */
+
+    .btn-limpar {
+        height: 40px;
+
+        display: inline-flex;
+        align-items: center;
+
+        padding: 0 15px;
+
+        border-radius: 8px;
+        border: 1px solid #dce2eb;
+
+        color: #5f6b7d;
+        background: #ffffff;
+
+        text-decoration: none;
+
+        font-size: 13px;
+        font-weight: 500;
+
+        box-sizing: border-box;
+    }
+
+    .btn-limpar:hover {
+        background: #f4f6f9;
+        color: #263247;
+    }
+
+
+    /* ============================================================
+       INFORMAÇÕES DA LISTAGEM
+       ============================================================ */
+
+    .contratos-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        padding: 15px 20px;
+
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .contratos-info span {
+        font-size: 13px;
+        color: #7a8496;
+    }
+
+    .contratos-info strong {
+        color: #263247;
+    }
+
+
+    /* ============================================================
+       TABELA
+       ============================================================ */
+
+    .contratos-table-wrapper {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .contratos-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        min-width: 0;
+
+        table-layout: auto;
+    }
+
+    .contratos-table th {
+        padding: 12px 10px;
+
+        text-align: left;
+
+        background: #f8f9fb;
+
+        border-bottom: 1px solid #e8ecf2;
+
+        color: #6d7789;
+
+        font-size: 10px;
+        font-weight: 700;
+
+        text-transform: uppercase;
+        letter-spacing: .03em;
+
+        white-space: nowrap;
+    }
+
+    .contratos-table td {
+        padding: 14px 10px;
+
+        border-bottom: 1px solid #eef1f5;
+
+        color: #354052;
+
+        font-size: 13px;
+
+        vertical-align: middle;
+    }
+
+    .contratos-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .contratos-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+
+    /* ============================================================
+       DADOS DA TABELA
+       ============================================================ */
+
+    .contrato-numero {
+        font-weight: 700;
+        color: #1677ff;
+        white-space: nowrap;
+    }
+
+    .contrato-cliente {
+        font-weight: 600;
+        color: #263247;
+        white-space: nowrap;
+    }
+
+    .contrato-plano {
+        color: #5f6b7d;
+        white-space: nowrap;
+    }
+
+    .valor-contrato {
+        font-weight: 600;
+        color: #263247;
+        white-space: nowrap;
+    }
+
+    .data-contrato {
+        white-space: nowrap;
+        color: #5f6b7d;
+    }
+
+
+    /* ============================================================
+       STATUS
+       ============================================================ */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 5px 10px;
+
+        border-radius: 20px;
+
+        font-size: 11px;
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+    .status-rascunho {
+        background: #eef1f5;
+        color: #667085;
+    }
+
+    .status-assinatura {
+        background: #fff4d6;
+        color: #9a6700;
+    }
+
+    .status-ativo {
+        background: #e5f7ed;
+        color: #16834d;
+    }
+
+    .status-suspenso {
+        background: #fff0e6;
+        color: #c45b00;
+    }
+
+    .status-encerrado {
+        background: #e9edf3;
+        color: #586477;
+    }
+
+    .status-cancelado {
+        background: #fde8eb;
+        color: #c0394b;
+    }
+
+
+    /* ============================================================
+   AÇÕES
+   ============================================================ */
+
+.contrato-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 5px;
+
+    white-space: nowrap;
+}
+
+
+.acao-btn {
+    width: 25px;
+    height: 25px;
+
+    padding: 0;
+
+    flex: 0 0 25px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    border-radius: 6px;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background .15s ease,
+        border-color .15s ease,
+        color .15s ease,
+        transform .15s ease;
+}
+
+
+/* ------------------------------------------------------------
+   ÍCONES
+   ------------------------------------------------------------ */
+
+.acao-btn .acao-icone {
+    width: 12px !important;
+    height: 12px !important;
+
+    min-width: 12px !important;
+    min-height: 12px !important;
+
+    display: block !important;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    overflow: visible;
+
+    color: currentColor;
+}
+
+
+/* ------------------------------------------------------------
+   VISUALIZAR
+   ------------------------------------------------------------ */
+
+.acao-btn:not(.editar):not(.excluir) {
+    background: #eef5ff;
+    border: 1px solid #cfe0ff;
+    color: #2878d8;
+}
+
+.acao-btn:not(.editar):not(.excluir):hover {
+    background: #dceaff;
+    border-color: #b8d0f7;
+    color: #1767c1;
+
+    transform: translateY(-1px);
+}
+
+
+/* ------------------------------------------------------------
+   EDITAR
+   ------------------------------------------------------------ */
+
+.acao-btn.editar {
+    background: #edf9f2;
+    border: 1px solid #ccebd8;
+    color: #24945a;
+}
+
+.acao-btn.editar:hover {
+    background: #daf3e3;
+    border-color: #b7dfc7;
+    color: #187746;
+
+    transform: translateY(-1px);
+}
+
+
+/* ------------------------------------------------------------
+   EXCLUIR
+   ------------------------------------------------------------ */
+
+.acao-btn.excluir {
+    background: #fff0f1;
+    border: 1px solid #f2d0d4;
+    color: #d14b5a;
+}
+
+.acao-btn.excluir:hover {
+    background: #fde0e3;
+    border-color: #edb9c0;
+    color: #b83242;
+
+    transform: translateY(-1px);
+}
+
+
+    /* ============================================================
+       ESTADO VAZIO
+       ============================================================ */
+
+    .contratos-vazio {
+        padding: 55px 25px;
+
+        text-align: center;
+    }
+
+    .contratos-vazio-icon {
+        width: 54px;
+        height: 54px;
+
+        margin: 0 auto 15px;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #edf4ff;
+        color: #1677ff;
+
+        font-size: 22px;
+    }
+
+    .contratos-vazio h3 {
+        margin: 0 0 6px;
+
+        color: #263247;
+
+        font-size: 16px;
+    }
+
+    .contratos-vazio p {
+        margin: 0;
+
+        color: #8a94a6;
+
+        font-size: 13px;
+    }
+
+
+    /* ============================================================
+       RESPONSIVO
+       ============================================================ */
+
+    @media (max-width: 900px) {
+
+        .contratos-page {
+            padding: 20px 16px;
+        }
+
+        .contratos-header {
+            align-items: flex-start;
+
+            gap: 15px;
+
+            flex-direction: column;
+        }
+
+        .contratos-filtro-input {
+            width: 100%;
+        }
+
+        .contratos-filtros form {
+            align-items: stretch;
+
+            flex-direction: column;
+        }
+
+        .contratos-filtro-input,
+        .contratos-filtro-select,
+        .btn-filtrar,
+        .btn-limpar {
+            width: 100%;
+        }
+
+        .contratos-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .contratos-table {
+            min-width: 950px;
+        }
+
+    }
+
+</style>
+
+<div class="contratos-page">
+
+    <div class="contratos-header">
+
+        <div class="contratos-title-area">
+
+            <h1>Contratos</h1>
+
+            <p>
+                Gerencie os contratos, planos e condições comerciais dos clientes.
+            </p>
+
+        </div>
+
+        <a
+            href="{% url 'novo_contrato' %}"
+            class="btn-novo-contrato"
+        >
+            <i class="fas fa-plus"></i>
+            Novo Contrato
+        </a>
+
+    </div>
+
+
+    <div class="contratos-card">
+
+
+        <div class="contratos-filtros">
+
+            <form method="get">
+
+                <input
+                    type="text"
+                    name="busca"
+                    value="{{ busca }}"
+                    class="contratos-filtro-input"
+                    placeholder="Pesquisar contrato, cliente ou plano..."
+                >
+
+                <select
+                    name="status"
+                    class="contratos-filtro-select"
+                >
+
+                    <option value="">
+                        Todos os status
+                    </option>
+
+                    {% for valor, descricao in status_choices %}
+
+                        <option
+                            value="{{ valor }}"
+                            {% if status == valor %}selected{% endif %}
+                        >
+                            {{ descricao }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button
+                    type="submit"
+                    class="btn-filtrar"
+                >
+                    <i class="fas fa-search"></i>
+                    Filtrar
+                </button>
+
+                {% if busca or status %}
+
+                    <a
+                        href="{% url 'contratos' %}"
+                        class="btn-limpar"
+                    >
+                        Limpar
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        <div class="contratos-info">
+
+            <span>
+                Exibindo
+                <strong>{{ contratos|length }}</strong>
+                contrato(s)
+            </span>
+
+            {% if busca or status %}
+
+                <span>
+                    Filtros aplicados
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if contratos %}
+
+            <div class="contratos-table-wrapper">
+
+                <table class="contratos-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Número</th>
+
+                            <th>Cliente</th>
+
+                            <th>Plano</th>
+
+                            <th>Cobrança</th>
+
+                            <th>Implantação</th>
+
+                            <th>Recorrente</th>
+
+                            <th>Início</th>
+
+                            <th>Status</th>
+
+                            <th>Ações</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for contrato in contratos %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="contrato-numero">
+                                        {{ contrato.numero }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+
+                                    <span class="contrato-cliente">
+                                        {{ contrato.cliente.nome_razao_social }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="contrato-plano">
+                                        {{ contrato.plano.nome }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if contrato.tipo_cobranca == "MENSAL" %}
+
+                                        Mensal
+
+                                    {% else %}
+
+                                        Anual
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="valor-contrato">
+
+                                        R$
+                                        {{ contrato.valor_implantacao|floatformat:2 }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="valor-contrato">
+
+                                        R$
+                                        {{ contrato.valor_recorrente|floatformat:2 }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="data-contrato">
+
+                                        {{ contrato.data_inicio|date:"d/m/Y" }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if contrato.status == "RASCUNHO" %}
+
+                                        <span class="status-badge status-rascunho">
+                                            Rascunho
+                                        </span>
+
+                                    {% elif contrato.status == "AGUARDANDO_ASSINATURA" %}
+
+                                        <span class="status-badge status-assinatura">
+                                            Aguardando assinatura
+                                        </span>
+
+                                    {% elif contrato.status == "ATIVO" %}
+
+                                        <span class="status-badge status-ativo">
+                                            Ativo
+                                        </span>
+
+                                    {% elif contrato.status == "SUSPENSO" %}
+
+                                        <span class="status-badge status-suspenso">
+                                            Suspenso
+                                        </span>
+
+                                    {% elif contrato.status == "ENCERRADO" %}
+
+                                        <span class="status-badge status-encerrado">
+                                            Encerrado
+                                        </span>
+
+                                    {% elif contrato.status == "CANCELADO" %}
+
+                                        <span class="status-badge status-cancelado">
+                                            Cancelado
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="contrato-acoes">
+
+    <a
+        href="{% url 'visualizar_contrato' contrato.id %}"
+        class="acao-btn"
+        title="Visualizar"
+        aria-label="Visualizar contrato"
+    >
+        <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+        >
+            <path
+                d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+            <circle
+                cx="12"
+                cy="12"
+                r="2.8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+            />
+        </svg>
+    </a>
+
+
+    <a
+        href="{% url 'editar_contrato' contrato.id %}"
+        class="acao-btn editar"
+        title="Editar"
+        aria-label="Editar contrato"
+    >
+        <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+        >
+            <path
+                d="M4 16.5V20h3.5L18.8 8.7l-3.5-3.5L4 16.5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+            />
+            <path
+                d="m14 6 3.5 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+        </svg>
+    </a>
+
+
+    <a
+        href="{% url 'excluir_contrato' contrato.id %}"
+        class="acao-btn excluir"
+        title="Excluir"
+        aria-label="Excluir contrato"
+    >
+        <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+        >
+            <path
+                d="M5 7h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+            <path
+                d="M9 7V4.5h6V7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M7 7.5 8 20h8l1-12.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M10 11v5.5M14 11v5.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+        </svg>
+    </a>
+
+</div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="contratos-vazio">
+
+                <div class="contratos-vazio-icon">
+
+                    <i class="fas fa-file-contract"></i>
+
+                </div>
+
+                <h3>Nenhum contrato encontrado</h3>
+
+                <p>
+                    Não existem contratos correspondentes aos filtros informados.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+</div>
+
+{% endblock %}
