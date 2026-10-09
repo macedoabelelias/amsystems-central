@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Ativação - Central de Licença{% endblock %}
+
+{% block extra_css %}
+<style>
+.ativacao-delete {
+    max-width: 760px;
+    margin: 35px auto;
+    color: #172033;
+}
+
+.ativacao-delete .delete-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 17px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .07);
+}
+
+.ativacao-delete .delete-header {
+    padding: 30px;
+    text-align: center;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ativacao-delete .warning-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    border-radius: 18px;
+}
+
+.ativacao-delete .warning-icon svg {
+    width: 29px;
+    height: 29px;
+}
+
+.ativacao-delete .eyebrow {
+    color: #dc2626;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.ativacao-delete h1 {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 0 0 10px;
+}
+
+.ativacao-delete .description {
+    max-width: 480px;
+    margin: 0 auto;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ativacao-delete .delete-body {
+    padding: 25px 30px;
+}
+
+.ativacao-delete .record-box {
+    padding: 19px;
+    background: #f8fafc;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+}
+
+.ativacao-delete .record-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ativacao-delete .computer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    color: #475569;
+    background: #e2e8f0;
+    border-radius: 12px;
+}
+
+.ativacao-delete .computer-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.ativacao-delete .record-code {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.ativacao-delete .record-name {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ativacao-delete .record-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 9px 0;
+    font-size: 12px;
+}
+
+.ativacao-delete .record-label {
+    color: #64748b;
+}
+
+.ativacao-delete .record-value {
+    color: #273449;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.ativacao-delete .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ativacao-delete .status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.ativacao-delete .status-ativa {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.ativacao-delete .status-desativada {
+    color: #64748b;
+    background: #e2e8f0;
+}
+
+.ativacao-delete .warning-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 18px;
+    padding: 14px;
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ativacao-delete .warning-note svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.ativacao-delete .delete-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 19px 30px;
+    background: #fcfdff;
+    border-top: 1px solid #e8edf5;
+}
+
+.ativacao-delete .btn-cancel,
+.ativacao-delete .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ativacao-delete .btn-cancel {
+    color: #475569;
+    background: #fff;
+    border: 1px solid #dce4ef;
+}
+
+.ativacao-delete .btn-delete {
+    color: #fff;
+    background: #dc2626;
+    border: 1px solid #dc2626;
+}
+
+.ativacao-delete .btn-delete:hover {
+    background: #b91c1c;
+}
+
+.ativacao-delete .btn-cancel:hover {
+    background: #f8fafc;
+}
+
+@media (max-width: 520px) {
+    .ativacao-delete {
+        margin: 10px auto;
+    }
+
+    .ativacao-delete .delete-header {
+        padding: 25px 20px;
+    }
+
+    .ativacao-delete .delete-body {
+        padding: 20px;
+    }
+
+    .ativacao-delete .delete-footer {
+        padding: 16px 20px;
+    }
+
+    .ativacao-delete .delete-footer a,
+    .ativacao-delete .delete-footer button {
+        flex: 1 1 100%;
+    }
+
+    .ativacao-delete h1 {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ativacao-delete">
+
+    <div class="delete-card">
+
+        <div class="delete-header">
+            <div class="warning-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 9v4m0 4h.01"/>
+                    <path d="M10.3 3.9 1.9 18.4A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+                </svg>
+            </div>
+
+            <div class="eyebrow">Ação permanente</div>
+            <h1>Excluir esta ativação?</h1>
+            <p class="description">
+                Você está prestes a excluir o registro desta instalação.
+                Confira os dados abaixo antes de continuar.
+            </p>
+        </div>
+
+        <div class="delete-body">
+
+            <div class="record-box">
+                <div class="record-heading">
+                    <div class="computer-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="13" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div class="record-code">{{ ativacao.codigo_ativacao }}</div>
+                        <div class="record-name">{{ ativacao.nome_computador }}</div>
+                    </div>
+                </div>
+
+                <div class="record-row">
+                    <span class="record-label">Cliente</span>
+                    <span class="record-value">
+                        {{ ativacao.licenca.cliente.nome_razao_social }}
+                    </span>
+                </div>
+
+                <div class="record-row">
+                    <span class="record-label">Licença</span>
+                    <span class="record-value">{{ ativacao.licenca.codigo }}</span>
+                </div>
+
+                <div class="record-row">
+                    <span class="record-label">Sistema operacional</span>
+                    <span class="record-value">
+                        {% if ativacao.sistema_operacional %}
+                            {{ ativacao.sistema_operacional }}
+                        {% else %}
+                            Não informado
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="record-row">
+                    <span class="record-label">Status</span>
+                    <span class="record-value">
+                        {% if ativacao.status == "ATIVA" %}
+                            <span class="status-pill status-ativa">Ativa</span>
+                        {% else %}
+                            <span class="status-pill status-desativada">Desativada</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="warning-note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 8v4m0 4h.01"/>
+                </svg>
+                <div>
+                    <strong>Atenção:</strong>
+                    a exclusão remove permanentemente este registro do banco de dados.
+                    Para preservar o histórico, considere desativar a instalação em vez
+                    de excluí-la.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="delete-footer">
+            <a href="{% url 'ativacoes' %}" class="btn-cancel">Cancelar</a>
+
+            <form method="post" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn-delete">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>
+                    </svg>
+                    Confirmar exclusão
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

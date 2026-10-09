@@ -1,0 +1,387 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Ativações - Central de Licença{% endblock %}
+
+{% block extra_css %}
+<style>
+.ativacoes-page {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e8edf5;
+    color: var(--text);
+}
+.ativacoes-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.ativacoes-page .page-title {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 750;
+}
+.ativacoes-page .page-subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.ativacoes-page .btn-primary-custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 650;
+    border: 0;
+}
+.ativacoes-page .btn-primary-custom:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+.ativacoes-page .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.ativacoes-page .metric-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .035);
+}
+.ativacoes-page .metric-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.ativacoes-page .metric-value {
+    font-size: 29px;
+    line-height: 1.2;
+    font-weight: 750;
+}
+.ativacoes-page .metric-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+.ativacoes-page .panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .035);
+    overflow: hidden;
+}
+.ativacoes-page .panel-heading {
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--border);
+}
+.ativacoes-page .panel-heading h2 {
+    font-size: 17px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+.ativacoes-page .panel-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+.ativacoes-page .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+}
+.ativacoes-page .filters input,
+.ativacoes-page .filters select {
+    min-height: 42px;
+    border: 1px solid #dbe3ef;
+    border-radius: 9px;
+    padding: 8px 12px;
+    background: #fff;
+    color: var(--text);
+}
+.ativacoes-page .filters input {
+    flex: 1;
+    min-width: 210px;
+}
+.ativacoes-page .filters select {
+    min-width: 165px;
+}
+.ativacoes-page .btn-filter {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 17px;
+    color: #fff;
+    background: #172033;
+    font-weight: 600;
+}
+.ativacoes-page .btn-clear {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+}
+.ativacoes-page .table-wrap {
+    overflow-x: auto;
+}
+.ativacoes-page table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+.ativacoes-page th {
+    padding: 13px 18px;
+    background: #f8fafc;
+    color: #64748b;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+.ativacoes-page td {
+    padding: 16px 18px;
+    border-top: 1px solid #edf1f7;
+    vertical-align: middle;
+    font-size: 13px;
+}
+.ativacoes-page tbody tr:hover {
+    background: #fbfdff;
+}
+.ativacoes-page .code {
+    color: #1d4ed8;
+    font-weight: 750;
+    white-space: nowrap;
+}
+.ativacoes-page .secondary {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+.ativacoes-page .status {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+.ativacoes-page .status-ativa {
+    background: #dcfce7;
+    color: #166534;
+}
+.ativacoes-page .status-desativada {
+    background: #f1f5f9;
+    color: #475569;
+}
+.ativacoes-page .actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.ativacoes-page .action-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 6px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 650;
+}
+.ativacoes-page .action-link:hover {
+    background: #f1f5f9;
+}
+.ativacoes-page .action-delete {
+    color: #b91c1c;
+}
+.ativacoes-page .empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+.ativacoes-page .empty-state strong {
+    display: block;
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+.ativacoes-page .result-count {
+    padding: 14px 22px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+}
+@media (max-width: 760px) {
+    .ativacoes-page .metrics {
+        grid-template-columns: 1fr;
+    }
+    .ativacoes-page .page-title {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ativacoes-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Central de Ativações</h1>
+            <p class="page-subtitle">
+                Gerencie as instalações e os computadores autorizados por licença.
+            </p>
+        </div>
+        <a href="{% url 'nova_ativacao' %}" class="btn-primary-custom">
+            <span>＋</span> Nova Ativação
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="metrics">
+        <div class="metric-card">
+            <div class="metric-label">Total de ativações</div>
+            <div class="metric-value">{{ total_ativacoes }}</div>
+            <div class="metric-note">Registros de instalações cadastrados</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Ativações ativas</div>
+            <div class="metric-value">{{ total_ativas }}</div>
+            <div class="metric-note">Instalações atualmente autorizadas</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Ativações desativadas</div>
+            <div class="metric-value">{{ total_desativadas }}</div>
+            <div class="metric-note">Instalações desativadas ou encerradas</div>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Ativações cadastradas</h2>
+            <p>Pesquise por código, computador, licença ou cliente.</p>
+        </div>
+
+        <form method="get" class="filters">
+            <input
+                type="search"
+                name="busca"
+                value="{{ busca }}"
+                placeholder="Buscar ativação, computador, licença ou cliente..."
+                aria-label="Buscar ativações"
+            >
+            <select name="status" aria-label="Filtrar por status">
+                <option value="">Todos os status</option>
+                <option value="ATIVA" {% if status_selecionado == "ATIVA" %}selected{% endif %}>Ativa</option>
+                <option value="DESATIVADA" {% if status_selecionado == "DESATIVADA" %}selected{% endif %}>Desativada</option>
+            </select>
+            <button type="submit" class="btn-filter">Filtrar</button>
+            {% if busca or status_selecionado %}
+                <a href="{% url 'ativacoes' %}" class="btn-clear">Limpar</a>
+            {% endif %}
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente / Licença</th>
+                        <th>Computador</th>
+                        <th>Sistema operacional</th>
+                        <th>Status</th>
+                        <th>Ativação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ativacao in ativacoes %}
+                        <tr>
+                            <td>
+                                <span class="code">{{ ativacao.codigo_ativacao }}</span>
+                                <span class="secondary">ID: {{ ativacao.id }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ ativacao.licenca.cliente.nome_razao_social }}</strong>
+                                <span class="secondary">
+                                    {{ ativacao.licenca.codigo }} · {{ ativacao.licenca.plano }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong>{{ ativacao.nome_computador }}</strong>
+                                <span class="secondary">{{ ativacao.installation_id|truncatechars:18 }}</span>
+                            </td>
+                            <td>{{ ativacao.sistema_operacional|default:"Não informado" }}</td>
+                            <td>
+                                {% if ativacao.status == "ATIVA" %}
+                                    <span class="status status-ativa">Ativa</span>
+                                {% else %}
+                                    <span class="status status-desativada">Desativada</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ ativacao.data_ativacao|date:"d/m/Y" }}
+                                <span class="secondary">{{ ativacao.data_ativacao|date:"H:i" }}</span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="action-link" href="{% url 'visualizar_ativacao' ativacao.id %}" title="Visualizar">Ver</a>
+                                    <a class="action-link" href="{% url 'editar_ativacao' ativacao.id %}" title="Editar">Editar</a>
+                                    <a class="action-link action-delete" href="{% url 'excluir_ativacao' ativacao.id %}" title="Excluir">Excluir</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <strong>Nenhuma ativação encontrada</strong>
+                                    {% if busca or status_selecionado %}
+                                        Tente alterar os filtros da pesquisa.
+                                    {% else %}
+                                        Cadastre uma ativação para começar a gerenciar as instalações.
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="result-count">
+            Exibindo {{ ativacoes|length }} registro(s) nesta consulta.
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -63,17 +63,19 @@
                     <span>Licenças</span>
                 </a>
 
-                <a href="/admin/ativacoes/ativacao/" class="menu-item">
+                <a href="{% url 'ativacoes' %}" class="menu-item">
                     <span class="menu-icon">▦</span>
                     <span>Ativações</span>
                 </a>
 
-                <div class="menu-divider"></div>
+                
+<div class="menu-divider"></div>
 
-                <a href="/admin/" class="menu-item">
-                    <span class="menu-icon">⚙</span>
-                    <span>Administração</span>
-                </a>
+<a href="{% url 'administracao' %}" class="menu-item">
+    <span class="menu-icon">⚙</span>
+    <span>Administração</span>
+</a>
+
 
             </nav>
 

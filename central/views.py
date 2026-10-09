@@ -277,3 +277,23 @@ def novo_plano(request):
             "form": form,
         }
     )
+
+# ============================================================
+# ADMINISTRAÇÃO DA CENTRAL DE LICENÇA
+# ============================================================
+
+def administracao(request):
+
+    contexto = {
+        "total_clientes": Cliente.objects.count(),
+        "total_planos": Plano.objects.count(),
+        "total_contratos": Contrato.objects.count(),
+        "total_licencas": Licenca.objects.count(),
+        "total_ativacoes": Ativacao.objects.count(),
+    }
+
+    return render(
+        request,
+        "administracao.html",
+        contexto,
+    )

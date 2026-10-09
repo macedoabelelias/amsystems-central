@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Central de Licença{% endblock %}
+
+{% block extra_css %}
+<style>
+.ativacao-form-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    color: #172033;
+}
+
+.ativacao-form-page .page-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.ativacao-form-page .back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #475569;
+    text-decoration: none;
+}
+
+.ativacao-form-page .back-link:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.ativacao-form-page .eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.ativacao-form-page h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 0 0 5px;
+}
+
+.ativacao-form-page .page-description {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.ativacao-form-page .form-panel {
+    overflow: hidden;
+    border: 1px solid #e8edf5;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+}
+
+.ativacao-form-page .panel-heading {
+    padding: 21px 25px;
+    border-bottom: 1px solid #e8edf5;
+    background: #fcfdff;
+}
+
+.ativacao-form-page .panel-heading h2 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.ativacao-form-page .panel-heading p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+}
+
+.ativacao-form-page .form-body {
+    padding: 26px;
+}
+
+.ativacao-form-page .section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 20px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ativacao-form-page .section-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+}
+
+.ativacao-form-page .form-label {
+    display: block;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.ativacao-form-page .form-control,
+.ativacao-form-page .form-select {
+    min-height: 44px;
+    border: 1px solid #dce4ef;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #172033;
+    box-shadow: none;
+}
+
+.ativacao-form-page textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.ativacao-form-page .form-control:focus,
+.ativacao-form-page .form-select:focus {
+    border-color: #93b4fb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+.ativacao-form-page .field-help {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.ativacao-form-page .invalid-feedback {
+    display: block;
+    font-size: 11px;
+}
+
+.ativacao-form-page .field-error {
+    color: #b91c1c;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.ativacao-form-page .form-section + .form-section {
+    margin-top: 29px;
+    padding-top: 26px;
+    border-top: 1px solid #edf1f7;
+}
+
+.ativacao-form-page .info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 15px 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    background: #f8fbff;
+    color: #1e40af;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ativacao-form-page .info-note svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.ativacao-form-page .form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 19px 26px;
+    border-top: 1px solid #e8edf5;
+    background: #fcfdff;
+}
+
+.ativacao-form-page .btn-secondary-custom,
+.ativacao-form-page .btn-submit-custom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.ativacao-form-page .btn-secondary-custom {
+    color: #475569;
+    border: 1px solid #dce4ef;
+    background: #fff;
+}
+
+.ativacao-form-page .btn-submit-custom {
+    color: #fff;
+    border: 1px solid #2563eb;
+    background: #2563eb;
+}
+
+.ativacao-form-page .btn-submit-custom:hover {
+    color: #fff;
+    background: #1d4ed8;
+}
+
+.ativacao-form-page .btn-secondary-custom:hover {
+    background: #f8fafc;
+}
+
+@media (max-width: 600px) {
+    .ativacao-form-page h1 {
+        font-size: 22px;
+    }
+
+    .ativacao-form-page .form-body {
+        padding: 19px;
+    }
+
+    .ativacao-form-page .form-footer {
+        padding: 16px 19px;
+    }
+
+    .ativacao-form-page .form-footer a,
+    .ativacao-form-page .form-footer button {
+        flex: 1 1 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ativacao-form-page">
+
+    <div class="page-heading">
+        <a href="{% url 'ativacoes' %}" class="back-link" title="Voltar para ativações">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+        </a>
+
+        <div>
+            <div class="eyebrow">Gestão de instalações</div>
+            <h1>{{ titulo }}</h1>
+            <p class="page-description">{{ subtitulo }}</p>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mb-4">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-panel">
+
+            <div class="panel-heading">
+                <h2>Dados da ativação</h2>
+                <p>Preencha as informações da licença e da instalação autorizada.</p>
+            </div>
+
+            <div class="form-body">
+
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <span class="section-number">01</span>
+                        Licença e computador
+                    </h2>
+
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.licenca.id_for_label }}">
+                                Licença vinculada <span class="text-danger">*</span>
+                            </label>
+                            {{ form.licenca }}
+                            {% for error in form.licenca.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                            <div class="field-help">
+                                Selecione a licença que autoriza esta instalação.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.nome_computador.id_for_label }}">
+                                Nome do computador <span class="text-danger">*</span>
+                            </label>
+                            {{ form.nome_computador }}
+                            {% for error in form.nome_computador.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                            <div class="field-help">
+                                Identificação do computador em que o sistema será utilizado.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.sistema_operacional.id_for_label }}">
+                                Sistema operacional
+                            </label>
+                            {{ form.sistema_operacional }}
+                            {% for error in form.sistema_operacional.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                            <div class="field-help">
+                                Ex.: Windows 11 Pro ou Windows 10.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <span class="section-number">02</span>
+                        Autorização e observações
+                    </h2>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.status.id_for_label }}">
+                                Status da ativação <span class="text-danger">*</span>
+                            </label>
+                            {{ form.status }}
+                            {% for error in form.status.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                            <div class="field-help">
+                                Ativações ativas respeitam o limite de máquinas do plano/licença.
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.observacoes.id_for_label }}">
+                                Observações
+                            </label>
+                            {{ form.observacoes }}
+                            {% for error in form.observacoes.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+                <div class="info-note">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4m0-4h.01"/>
+                    </svg>
+                    <div>
+                        <strong>Identificação automática.</strong>
+                        O código da ativação e o identificador único da instalação são
+                        gerados pelo sistema. Eles não precisam ser preenchidos manualmente.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-footer">
+                <a href="{% url 'ativacoes' %}" class="btn-secondary-custom">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn-submit-custom">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
+                        <path d="M17 21v-8H7v8M7 3v5h8"/>
+                    </svg>
+                    {{ acao }}
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+{% endblock %}

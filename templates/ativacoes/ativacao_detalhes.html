@@ -1,0 +1,386 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Detalhes da Ativação - Central de Licença{% endblock %}
+
+{% block extra_css %}
+<style>
+.ativacao-detail {
+    max-width: 1100px;
+    margin: 0 auto;
+    color: #172033;
+}
+.ativacao-detail .page-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+.ativacao-detail .back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #475569;
+    text-decoration: none;
+}
+.ativacao-detail .back-link:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+.ativacao-detail .eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+.ativacao-detail h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 0 0 6px;
+}
+.ativacao-detail .page-description {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+.ativacao-detail .header-actions {
+    display: flex;
+    gap: 9px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+.ativacao-detail .btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border: 1px solid #dbe3ef;
+    border-radius: 9px;
+    background: #fff;
+    color: #334155;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+.ativacao-detail .btn-edit {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+.ativacao-detail .btn-edit:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+.ativacao-detail .btn-action:hover {
+    background: #f8fafc;
+}
+.ativacao-detail .btn-edit:hover {
+    background: #1d4ed8;
+}
+.ativacao-detail .hero-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #eff6ff, #fff 75%);
+}
+.ativacao-detail .hero-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 27px;
+    font-weight: 800;
+}
+.ativacao-detail .hero-info {
+    flex: 1;
+    min-width: 180px;
+}
+.ativacao-detail .hero-code {
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+.ativacao-detail .hero-computer {
+    color: #64748b;
+    font-size: 14px;
+}
+.ativacao-detail .status {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+.ativacao-detail .status-ativa {
+    background: #dcfce7;
+    color: #166534;
+}
+.ativacao-detail .status-desativada {
+    background: #f1f5f9;
+    color: #475569;
+}
+.ativacao-detail .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+.ativacao-detail .detail-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .035);
+}
+.ativacao-detail .card-heading {
+    padding: 18px 21px;
+    border-bottom: 1px solid #edf1f7;
+}
+.ativacao-detail .card-heading h2 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+.ativacao-detail .card-heading p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+}
+.ativacao-detail .card-body {
+    padding: 6px 21px 16px;
+}
+.ativacao-detail .detail-row {
+    padding: 13px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+.ativacao-detail .detail-row:last-child {
+    border-bottom: 0;
+}
+.ativacao-detail .detail-label {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+.ativacao-detail .detail-value {
+    color: #172033;
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+.ativacao-detail .detail-value a {
+    color: #2563eb;
+    text-decoration: none;
+}
+.ativacao-detail .detail-value a:hover {
+    text-decoration: underline;
+}
+.ativacao-detail .observations {
+    white-space: pre-wrap;
+    font-weight: 400;
+    line-height: 1.6;
+}
+.ativacao-detail .empty-value {
+    color: #94a3b8;
+    font-weight: 400;
+}
+.ativacao-detail .full-width {
+    grid-column: 1 / -1;
+}
+@media (max-width: 760px) {
+    .ativacao-detail .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .ativacao-detail .full-width {
+        grid-column: auto;
+    }
+    .ativacao-detail .header-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+    .ativacao-detail h1 {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ativacao-detail">
+    <div class="page-heading">
+        <a href="{% url 'ativacoes' %}" class="back-link" title="Voltar para ativações" aria-label="Voltar">
+            ←
+        </a>
+
+        <div>
+            <div class="eyebrow">Central de Licença</div>
+            <h1>Detalhes da Ativação</h1>
+            <p class="page-description">Informações da instalação e da licença vinculada.</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{% url 'editar_ativacao' ativacao.id %}" class="btn-action btn-edit">
+                Editar ativação
+            </a>
+            <a href="{% url 'ativacoes' %}" class="btn-action">
+                Voltar à lista
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-card">
+        <div class="hero-icon">PC</div>
+        <div class="hero-info">
+            <div class="hero-code">{{ ativacao.codigo_ativacao }}</div>
+            <div class="hero-computer">{{ ativacao.nome_computador }}</div>
+        </div>
+        <div>
+            {% if ativacao.status == "ATIVA" %}
+                <span class="status status-ativa">Ativa</span>
+            {% else %}
+                <span class="status status-desativada">Desativada</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <section class="detail-card">
+            <div class="card-heading">
+                <h2>Identificação da instalação</h2>
+                <p>Dados técnicos do computador autorizado.</p>
+            </div>
+            <div class="card-body">
+                <div class="detail-row">
+                    <div class="detail-label">Código da ativação</div>
+                    <div class="detail-value">{{ ativacao.codigo_ativacao }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Identificador da instalação (Installation ID)</div>
+                    <div class="detail-value">{{ ativacao.installation_id }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Nome do computador</div>
+                    <div class="detail-value">{{ ativacao.nome_computador }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Sistema operacional</div>
+                    <div class="detail-value">
+                        {% if ativacao.sistema_operacional %}
+                            {{ ativacao.sistema_operacional }}
+                        {% else %}
+                            <span class="empty-value">Não informado</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-card">
+            <div class="card-heading">
+                <h2>Licença vinculada</h2>
+                <p>Cliente e plano associados a esta instalação.</p>
+            </div>
+            <div class="card-body">
+                <div class="detail-row">
+                    <div class="detail-label">Código da licença</div>
+                    <div class="detail-value">
+                        <a href="{% url 'visualizar_licenca' ativacao.licenca.id %}">
+                            {{ ativacao.licenca.codigo }}
+                        </a>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Cliente</div>
+                    <div class="detail-value">{{ ativacao.licenca.cliente.nome_razao_social }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Plano</div>
+                    <div class="detail-value">{{ ativacao.licenca.plano }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Limite de máquinas da licença</div>
+                    <div class="detail-value">{{ ativacao.licenca.limite_maquinas }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-card">
+            <div class="card-heading">
+                <h2>Datas e comunicação</h2>
+                <p>Histórico temporal desta ativação.</p>
+            </div>
+            <div class="card-body">
+                <div class="detail-row">
+                    <div class="detail-label">Data da ativação</div>
+                    <div class="detail-value">{{ ativacao.data_ativacao|date:"d/m/Y H:i" }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Último contato</div>
+                    <div class="detail-value">
+                        {% if ativacao.ultimo_contato %}
+                            {{ ativacao.ultimo_contato|date:"d/m/Y H:i" }}
+                        {% else %}
+                            <span class="empty-value">Nenhum contato registrado</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Data da desativação</div>
+                    <div class="detail-value">
+                        {% if ativacao.data_desativacao %}
+                            {{ ativacao.data_desativacao|date:"d/m/Y H:i" }}
+                        {% else %}
+                            <span class="empty-value">Não se aplica ou não registrada</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Registro criado em</div>
+                    <div class="detail-value">{{ ativacao.criado_em|date:"d/m/Y H:i" }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Última atualização</div>
+                    <div class="detail-value">{{ ativacao.atualizado_em|date:"d/m/Y H:i" }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-card">
+            <div class="card-heading">
+                <h2>Observações</h2>
+                <p>Informações adicionais sobre a instalação.</p>
+            </div>
+            <div class="card-body">
+                <div class="detail-row">
+                    <div class="detail-value observations">
+                        {% if ativacao.observacoes %}
+                            {{ ativacao.observacoes }}
+                        {% else %}
+                            <span class="empty-value">Nenhuma observação registrada.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

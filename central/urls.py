@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path
 
 from .views import (
+    administracao,
     dashboard,
     clientes,
     novo_cliente,
@@ -30,6 +31,14 @@ from licencas.views import (
     visualizar_licenca,
     editar_licenca,
     excluir_licenca,
+)
+
+from ativacoes.views import (
+    listar_ativacoes,
+    nova_ativacao,
+    visualizar_ativacao,
+    editar_ativacao,
+    excluir_ativacao,
 )
 
 
@@ -147,6 +156,18 @@ urlpatterns = [
         "licencas/<int:id>/excluir/",
         excluir_licenca,
         name="excluir_licenca",
+    ),
+
+    path("ativacoes/", listar_ativacoes, name="ativacoes"),
+    path("ativacoes/nova/", nova_ativacao, name="nova_ativacao"),
+    path("ativacoes/<int:id>/visualizar/", visualizar_ativacao, name="visualizar_ativacao"),
+    path("ativacoes/<int:id>/editar/", editar_ativacao, name="editar_ativacao"),
+    path("ativacoes/<int:id>/excluir/", excluir_ativacao, name="excluir_ativacao"),
+
+    path(
+    	"administracao/",
+    	administracao,
+    	name="administracao",
     ),
 
     path(

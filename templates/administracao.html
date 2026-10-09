@@ -1,0 +1,324 @@
+```html
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .admin-page {
+        padding: 10px 0 30px;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .admin-eyebrow {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 7px;
+    }
+
+    .admin-title {
+        color: #0f172a;
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .admin-subtitle {
+        color: #64748b;
+        margin: 8px 0 0;
+        font-size: 14px;
+    }
+
+    .admin-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .admin-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+    }
+
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+
+    .admin-stat {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, .035);
+    }
+
+    .admin-stat-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .admin-stat-value {
+        display: block;
+        color: #0f172a;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-top: 12px;
+    }
+
+    .admin-section-title {
+        color: #0f172a;
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .admin-section-description {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0 0 20px;
+    }
+
+    .admin-modules {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .admin-module {
+        display: block;
+        padding: 23px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        background: #ffffff;
+        text-decoration: none !important;
+        transition: transform .18s ease, box-shadow .18s ease,
+                    border-color .18s ease;
+    }
+
+    .admin-module:hover {
+        transform: translateY(-3px);
+        border-color: #94a3b8;
+        box-shadow: 0 12px 25px rgba(15, 23, 42, .08);
+    }
+
+    .admin-module-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 21px;
+        margin-bottom: 17px;
+    }
+
+    .admin-module h3 {
+        color: #0f172a;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 8px;
+    }
+
+    .admin-module p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 0 16px;
+    }
+
+    .admin-module-link {
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .admin-technical {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+        padding: 22px 24px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        background: #f8fafc;
+    }
+
+    .admin-technical h3 {
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0 0 6px;
+    }
+
+    .admin-technical p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .admin-technical a {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .admin-technical a:hover {
+        background: #334155;
+    }
+
+    @media (max-width: 1100px) {
+        .admin-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .admin-modules {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .admin-stats,
+        .admin-modules {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-title {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="admin-page">
+
+    <div class="admin-header">
+        <div>
+            <div class="admin-eyebrow">Central de Licença</div>
+            <h1 class="admin-title">Administração</h1>
+            <p class="admin-subtitle">
+                Visão geral e acesso aos módulos de gestão da plataforma.
+            </p>
+        </div>
+
+        <div class="admin-badge">
+            <span class="admin-indicator"></span>
+            Painel administrativo
+        </div>
+    </div>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat">
+            <span class="admin-stat-label">Clientes</span>
+            <strong class="admin-stat-value">{{ total_clientes }}</strong>
+        </div>
+
+        <div class="admin-stat">
+            <span class="admin-stat-label">Planos</span>
+            <strong class="admin-stat-value">{{ total_planos }}</strong>
+        </div>
+
+        <div class="admin-stat">
+            <span class="admin-stat-label">Contratos</span>
+            <strong class="admin-stat-value">{{ total_contratos }}</strong>
+        </div>
+
+        <div class="admin-stat">
+            <span class="admin-stat-label">Licenças</span>
+            <strong class="admin-stat-value">{{ total_licencas }}</strong>
+        </div>
+
+        <div class="admin-stat">
+            <span class="admin-stat-label">Ativações</span>
+            <strong class="admin-stat-value">{{ total_ativacoes }}</strong>
+        </div>
+
+    </div>
+
+    <h2 class="admin-section-title">Gestão da plataforma</h2>
+    <p class="admin-section-description">
+        Selecione um módulo para consultar e administrar seus registros.
+    </p>
+
+    <div class="admin-modules">
+
+        <a href="{% url 'clientes' %}" class="admin-module">
+            <div class="admin-module-icon">♙</div>
+            <h3>Clientes</h3>
+            <p>Cadastro e manutenção dos clientes vinculados à central.</p>
+            <span class="admin-module-link">Acessar clientes →</span>
+        </a>
+
+        <a href="{% url 'planos' %}" class="admin-module">
+            <div class="admin-module-icon">▤</div>
+            <h3>Planos</h3>
+            <p>Gerencie os planos comerciais e suas condições.</p>
+            <span class="admin-module-link">Acessar planos →</span>
+        </a>
+
+        <a href="{% url 'contratos' %}" class="admin-module">
+            <div class="admin-module-icon">▧</div>
+            <h3>Contratos</h3>
+            <p>Consulte os contratos cadastrados e seus dados.</p>
+            <span class="admin-module-link">Acessar contratos →</span>
+        </a>
+
+        <a href="{% url 'licencas' %}" class="admin-module">
+            <div class="admin-module-icon">◈</div>
+            <h3>Licenças</h3>
+            <p>Consulte licenças, situação e limites de utilização.</p>
+            <span class="admin-module-link">Acessar licenças →</span>
+        </a>
+
+        <a href="{% url 'ativacoes' %}" class="admin-module">
+            <div class="admin-module-icon">⌘</div>
+            <h3>Ativações</h3>
+            <p>Gerencie as máquinas e os registros de ativação.</p>
+            <span class="admin-module-link">Acessar ativações →</span>
+        </a>
+
+    </div>
+
+    <div class="admin-technical">
+        <div>
+            <h3>Administração técnica do Django</h3>
+            <p>
+                Acesse a interface interna para operações técnicas e manutenção.
+            </p>
+        </div>
+
+        <a href="/admin/">Abrir Django Admin ↗</a>
+    </div>
+
+</div>
+{% endblock %}
