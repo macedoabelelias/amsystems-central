@@ -17,17 +17,29 @@ def dashboard(request):
     hoje = timezone.localdate()
     limite_vencimento = hoje + timedelta(days=30)
 
+    # ============================================================
+    # ÚLTIMOS CONTRATOS
+    # ============================================================
+
     ultimos_contratos = (
         Contrato.objects
         .select_related("cliente", "plano")
         .order_by("-criado_em")[:5]
     )
 
+    # ============================================================
+    # ÚLTIMAS ATIVAÇÕES
+    # ============================================================
+
     ultimas_ativacoes = (
         Ativacao.objects
         .select_related("licenca", "licenca__cliente")
         .order_by("-data_ativacao")[:5]
     )
+
+    # ============================================================
+    # LICENÇAS PRÓXIMAS DO VENCIMENTO
+    # ============================================================
 
     licencas_proximas_vencimento = (
         Licenca.objects
@@ -40,11 +52,29 @@ def dashboard(request):
         .order_by("data_fim")[:5]
     )
 
+    # ============================================================
+    # CALCULAR DIAS RESTANTES PARA O VENCIMENTO
+    # ============================================================
+
+    for licenca in licencas_proximas_vencimento:
+        if licenca.data_fim:
+            licenca.dias_para_vencer = (
+                licenca.data_fim - hoje
+            ).days
+        else:
+            licenca.dias_para_vencer = None
+
+    # ============================================================
+    # INDICADORES DO DASHBOARD
+    # ============================================================
+
     contexto = {
+        "hoje": hoje,
+
         "ultimos_contratos": ultimos_contratos,
         "ultimas_ativacoes": ultimas_ativacoes,
         "licencas_proximas_vencimento": licencas_proximas_vencimento,
-        
+
         "total_clientes": Cliente.objects.filter(
             ativo=True
         ).count(),
@@ -69,10 +99,7 @@ def dashboard(request):
             status=Ativacao.Status.ATIVA
         ).count(),
 
-        
-
-    
-           "licencas_expirando": Licenca.objects.filter(
+        "licencas_expirando": Licenca.objects.filter(
             status=Licenca.Status.ATIVA,
             data_fim__gte=hoje,
             data_fim__lte=limite_vencimento,

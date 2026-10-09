@@ -2,6 +2,8 @@ from django import forms
 
 from .models import Contrato
 
+from planos.models import Plano
+
 
 class ContratoForm(forms.ModelForm):
 
@@ -122,6 +124,28 @@ class ContratoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
 
         super().__init__(*args, **kwargs)
+
+    
+    def clean(self):
+
+        cleaned_data = super().clean()
+
+        plano = cleaned_data.get("plano")
+        tipo_cobranca = cleaned_data.get("tipo_cobranca")
+
+        if plano and tipo_cobranca:
+
+            if (
+                plano.tipo_cobranca != Plano.TipoCobranca.AMBOS
+                and plano.tipo_cobranca != tipo_cobranca
+            ):
+                self.add_error(
+                    "tipo_cobranca",
+                    "O tipo de cobrança selecionado não é permitido pelo plano escolhido."
+                )
+
+        return cleaned_data
+
 
         # ============================================================
         # CLIENTE

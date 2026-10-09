@@ -525,9 +525,27 @@ Dashboard - Central de Licença
                                 </span>
                             </td>
 
+                            
                             <td>
-                                {{ licenca.data_fim|date:"d/m/Y" }}
+                                <strong>{{ licenca.data_fim|date:"d/m/Y" }}</strong>
+
+                                {% if licenca.data_fim %}
+                                    
+                                <div class="license-expiry-note">
+                                    {% if licenca.dias_para_vencer is not None %}
+                                        {% if licenca.dias_para_vencer == 0 %}
+                                            Vence hoje
+                                        {% elif licenca.dias_para_vencer == 1 %}
+                                            Vence amanhã
+                                        {% else %}
+                                            Vence em {{ licenca.dias_para_vencer }} dias
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+
+                                {% endif %}
                             </td>
+
 
                         </tr>
 

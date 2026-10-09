@@ -1099,3 +1099,119 @@ body {
     }
 
 }
+/* ============================================================
+   REFINAMENTO VISUAL — DASHBOARD EXECUTIVO
+============================================================ */
+
+.dashboard-stat-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e7ecef);
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(23, 37, 43, 0.04);
+}
+
+.dashboard-stat-card:hover {
+    border-color: rgba(36, 133, 119, 0.28);
+    box-shadow: 0 10px 26px rgba(23, 37, 43, 0.09);
+}
+
+.stat-icon {
+    flex-shrink: 0;
+    border: 1px solid rgba(36, 133, 119, 0.08);
+}
+
+.stat-label {
+    font-size: 12px;
+    letter-spacing: 0.2px;
+}
+
+.stat-value {
+    font-size: clamp(25px, 2vw, 30px);
+    letter-spacing: -0.7px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-description {
+    font-size: 11px;
+}
+
+.dashboard-card {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(23, 37, 43, 0.045);
+}
+
+.card-header {
+    gap: 16px;
+    background: #ffffff;
+}
+
+.card-header h3 {
+    letter-spacing: -0.2px;
+}
+
+.card-action {
+    white-space: nowrap;
+    padding: 8px 11px;
+    border-radius: 8px;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.card-action:hover {
+    background: var(--primary-light, #e8f6f4);
+    text-decoration: none;
+}
+
+.dashboard-table th {
+    white-space: nowrap;
+    letter-spacing: 0.45px;
+}
+
+.dashboard-table td {
+    vertical-align: middle;
+}
+
+.dashboard-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.dashboard-table tbody tr:hover {
+    background: #f5faf9;
+}
+
+.status-badge {
+    white-space: nowrap;
+    line-height: 1.35;
+}
+
+@media (max-width: 700px) {
+    .dashboard-stat-card {
+        min-height: 104px;
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        font-size: 20px;
+    }
+
+    .stat-value {
+        font-size: 25px;
+    }
+
+    .card-header {
+        align-items: flex-start;
+        padding: 17px;
+    }
+
+    .dashboard-table th,
+    .dashboard-table td {
+        padding: 12px 14px;
+    }
+}
+

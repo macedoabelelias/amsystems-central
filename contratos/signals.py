@@ -11,8 +11,11 @@ def criar_licenca_comercial_ao_ativar(sender, instance, **kwargs):
     if instance.status != Contrato.Status.ATIVO:
         return
 
-    # Não cria uma segunda licença para o mesmo contrato.
-    if Licenca.objects.filter(contrato=instance).exists():
+    # Não cria uma segunda licença comercial para o mesmo contrato.
+    if Licenca.objects.filter(
+        contrato=instance,
+        tipo=Licenca.Tipo.COMERCIAL,
+    ).exists():
         return
 
     periodicidade = (
