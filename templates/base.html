@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -52,7 +53,7 @@
                     <span class="menu-icon">▣</span>
                     <span>Planos</span>
                 </a>
-                
+
                 <a href="{% url 'contratos' %}" class="menu-item">
                     <span class="menu-icon">▤</span>
                     <span>Contratos</span>
@@ -68,13 +69,18 @@
                     <span>Ativações</span>
                 </a>
 
-                
-<div class="menu-divider"></div>
+                <a href="{% url 'contas_receber' %}" class="menu-item">
+                    <span class="menu-icon">$</span>
+                    <span>Contas a Receber</span>
+                </a>
 
-<a href="{% url 'administracao' %}" class="menu-item">
-    <span class="menu-icon">⚙</span>
-    <span>Administração</span>
-</a>
+
+                <div class="menu-divider"></div>
+
+                <a href="{% url 'administracao' %}" class="menu-item">
+                    <span class="menu-icon">⚙</span>
+                    <span>Administração</span>
+                </a>
 
 
             </nav>
@@ -152,4 +158,5 @@
     {% block extra_js %}{% endblock %}
 
 </body>
+
 </html>

@@ -3,7 +3,6 @@
 {% block content %}
 
 <style>
-
     .licenca-detalhes-page {
         max-width: 1100px;
         margin: 0 auto;
@@ -329,6 +328,179 @@
 
     }
 
+    /* =========================================
+       MODAL DE RENOVAÇÃO DE LICENÇA
+    ========================================= */
+
+    .renovacao-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 30, 45, .58);
+        backdrop-filter: blur(3px);
+    }
+
+    .renovacao-overlay.aberto {
+        display: flex;
+    }
+
+    .renovacao-modal {
+        width: 100%;
+        max-width: 460px;
+        overflow: hidden;
+        border: 1px solid #e1e8ed;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 24px 70px rgba(16, 42, 67, .24);
+        animation: entradaRenovacao .2s ease-out;
+    }
+
+    @keyframes entradaRenovacao {
+        from {
+            opacity: 0;
+            transform: translateY(12px) scale(.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .renovacao-modal-cabecalho {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 24px 24px 18px;
+    }
+
+    .renovacao-modal-icone {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: #e8faf1;
+        color: #16845b;
+    }
+
+    .renovacao-modal-icone svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .renovacao-modal-titulo {
+        margin: 0;
+        color: #102a43;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .renovacao-modal-subtitulo {
+        margin: 5px 0 0;
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .renovacao-modal-conteudo {
+        padding: 0 24px 24px;
+        color: #486581;
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .renovacao-modal-destaque {
+        margin-top: 15px;
+        padding: 13px 15px;
+        border: 1px solid #d6f1e2;
+        border-radius: 9px;
+        background: #f2fbf6;
+        color: #176b4b;
+        font-size: 13px;
+    }
+
+    .renovacao-modal-acoes {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 17px 24px;
+        border-top: 1px solid #edf2f7;
+        background: #fbfcfd;
+    }
+
+    .renovacao-modal-botao {
+        min-height: 41px;
+        padding: 0 17px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .15s ease, transform .15s ease;
+    }
+
+    .renovacao-modal-botao:active {
+        transform: translateY(1px);
+    }
+
+    .renovacao-modal-cancelar {
+        border: 1px solid #d9e2ec;
+        background: #ffffff;
+        color: #486581;
+    }
+
+    .renovacao-modal-cancelar:hover {
+        background: #f1f5f9;
+    }
+
+    .renovacao-modal-confirmar {
+        border: 1px solid #16845b;
+        background: #16845b;
+        color: #ffffff;
+    }
+
+    .renovacao-modal-confirmar:hover {
+        background: #116b49;
+    }
+
+    
+
+    @media (max-width: 480px) {
+        .renovacao-modal-cabecalho {
+            padding: 20px 18px 15px;
+        }
+
+        .renovacao-modal-conteudo {
+            padding: 0 18px 20px;
+        }
+
+        .renovacao-modal-acoes {
+            padding: 15px 18px;
+        }
+
+        .renovacao-modal-botao {
+            flex: 1;
+            padding: 0 10px;
+        }
+    }
+
+    /* Mantém a janela realmente oculta até ser solicitada */
+    .renovacao-overlay[hidden] {
+        display: none !important;
+    }
+
+    /* Garante que a janela apareça somente quando aberta */
+    .renovacao-overlay.aberto {
+        display: flex;
+    }
+
+    
+
 </style>
 
 
@@ -352,19 +524,10 @@
 
         <div class="licenca-detalhes-acoes">
 
-            <a
-                href="{% url 'licencas' %}"
-                class="licenca-detalhes-btn licenca-detalhes-btn-voltar"
-            >
+            <a href="{% url 'licencas' %}" class="licenca-detalhes-btn licenca-detalhes-btn-voltar">
 
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
                     <path d="M19 12H5"></path>
                     <path d="M12 19l-7-7 7-7"></path>
                 </svg>
@@ -374,19 +537,10 @@
             </a>
 
 
-            <a
-                href="{% url 'editar_licenca' licenca.id %}"
-                class="licenca-detalhes-btn licenca-detalhes-btn-editar"
-            >
+            <a href="{% url 'editar_licenca' licenca.id %}" class="licenca-detalhes-btn licenca-detalhes-btn-editar">
 
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
                     <path d="M12 20h9"></path>
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                 </svg>
@@ -394,6 +548,24 @@
                 Editar
 
             </a>
+
+            {% if licenca.status != "CANCELADA" and licenca.periodicidade and licenca.periodicidade != "" %}
+<form method="post"
+      action="{% url 'renovar_licenca' licenca.id %}"
+      id="formRenovarLicenca"
+      style="display: inline-flex; margin: 0;">
+    {% csrf_token %}
+
+    <button type="button"
+            id="btnRenovarLicenca"
+            class="licenca-detalhes-btn licenca-detalhes-btn-editar"
+            style="cursor: pointer;">
+        Renovar licença
+    </button>
+</form>
+{% endif %}
+            
+
 
         </div>
 
@@ -408,21 +580,9 @@
 
                 <div class="licenca-detalhes-icone">
 
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <rect
-                            x="4"
-                            y="3"
-                            width="16"
-                            height="18"
-                            rx="2"
-                        ></rect>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="4" y="3" width="16" height="18" rx="2"></rect>
 
                         <path d="M8 7h8"></path>
                         <path d="M8 11h8"></path>
@@ -495,11 +655,11 @@
                     <div class="licenca-detalhes-valor">
 
                         {% if licenca.contrato %}
-                            {{ licenca.contrato.numero }}
+                        {{ licenca.contrato.numero }}
                         {% else %}
-                            <span class="licenca-sem-observacoes">
-                                Nenhum contrato vinculado
-                            </span>
+                        <span class="licenca-sem-observacoes">
+                            Nenhum contrato vinculado
+                        </span>
                         {% endif %}
 
                     </div>
@@ -517,19 +677,19 @@
 
                         {% if licenca.tipo == "TESTE" %}
 
-                            <span class="licenca-badge badge-teste">
-                                Teste
-                            </span>
+                        <span class="licenca-badge badge-teste">
+                            Teste
+                        </span>
 
                         {% elif licenca.tipo == "COMERCIAL" %}
 
-                            <span class="licenca-badge badge-comercial">
-                                Comercial
-                            </span>
+                        <span class="licenca-badge badge-comercial">
+                            Comercial
+                        </span>
 
                         {% else %}
 
-                            {{ licenca.get_tipo_display }}
+                        {{ licenca.get_tipo_display }}
 
                         {% endif %}
 
@@ -548,43 +708,43 @@
 
                         {% if licenca.status == "ATIVA" %}
 
-                            <span class="licenca-badge badge-ativa">
-                                Ativa
-                            </span>
+                        <span class="licenca-badge badge-ativa">
+                            Ativa
+                        </span>
 
                         {% elif licenca.status == "EM_TESTE" %}
 
-                            <span class="licenca-badge badge-em-teste">
-                                Em teste
-                            </span>
+                        <span class="licenca-badge badge-em-teste">
+                            Em teste
+                        </span>
 
                         {% elif licenca.status == "SUSPENSA" %}
 
-                            <span class="licenca-badge badge-suspensa">
-                                Suspensa
-                            </span>
+                        <span class="licenca-badge badge-suspensa">
+                            Suspensa
+                        </span>
 
                         {% elif licenca.status == "EXPIRADA" %}
 
-                            <span class="licenca-badge badge-expirada">
-                                Expirada
-                            </span>
+                        <span class="licenca-badge badge-expirada">
+                            Expirada
+                        </span>
 
                         {% elif licenca.status == "CANCELADA" %}
 
-                            <span class="licenca-badge badge-cancelada">
-                                Cancelada
-                            </span>
+                        <span class="licenca-badge badge-cancelada">
+                            Cancelada
+                        </span>
 
                         {% elif licenca.status == "BLOQUEADA" %}
 
-                            <span class="licenca-badge badge-bloqueada">
-                                Bloqueada
-                            </span>
+                        <span class="licenca-badge badge-bloqueada">
+                            Bloqueada
+                        </span>
 
                         {% else %}
 
-                            {{ licenca.get_status_display }}
+                        {{ licenca.get_status_display }}
 
                         {% endif %}
 
@@ -602,11 +762,11 @@
                     <div class="licenca-detalhes-valor">
 
                         {% if licenca.periodicidade %}
-                            {{ licenca.get_periodicidade_display }}
+                        {{ licenca.get_periodicidade_display }}
                         {% else %}
-                            <span class="licenca-sem-observacoes">
-                                Não definida
-                            </span>
+                        <span class="licenca-sem-observacoes">
+                            Não definida
+                        </span>
                         {% endif %}
 
                     </div>
@@ -649,11 +809,11 @@
                     <div class="licenca-detalhes-valor">
 
                         {% if licenca.data_fim %}
-                            {{ licenca.data_fim|date:"d/m/Y" }}
+                        {{ licenca.data_fim|date:"d/m/Y" }}
                         {% else %}
-                            <span class="licenca-sem-observacoes">
-                                Não definida
-                            </span>
+                        <span class="licenca-sem-observacoes">
+                            Não definida
+                        </span>
                         {% endif %}
 
                     </div>
@@ -676,14 +836,8 @@
 
                 <div class="licenca-detalhes-icone">
 
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <path d="M4 4h16v16H4z"></path>
                         <path d="M8 8h8"></path>
                         <path d="M8 12h8"></path>
@@ -713,13 +867,13 @@
 
             {% if licenca.observacoes %}
 
-                {{ licenca.observacoes }}
+            {{ licenca.observacoes }}
 
             {% else %}
 
-                <span class="licenca-sem-observacoes">
-                    Nenhuma observação registrada para esta licença.
-                </span>
+            <span class="licenca-sem-observacoes">
+                Nenhuma observação registrada para esta licença.
+            </span>
 
             {% endif %}
 
@@ -759,5 +913,127 @@
 
 
 </div>
+
+<!-- Janela de confirmação da renovação -->
+<div class="renovacao-overlay"
+     id="modalRenovacaoLicenca"
+     aria-hidden="true"
+     hidden>
+
+    <div class="renovacao-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tituloModalRenovacao">
+
+        <div class="renovacao-modal-cabecalho">
+
+            <div class="renovacao-modal-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 8v4l3 2"></path>
+                    <circle cx="12" cy="12" r="9"></circle>
+                </svg>
+            </div>
+
+            <div>
+                <h2 class="renovacao-modal-titulo"
+                    id="tituloModalRenovacao">
+                    Renovar licença
+                </h2>
+
+                <p class="renovacao-modal-subtitulo">
+                    Confirme se deseja continuar com esta operação.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="renovacao-modal-conteudo">
+
+            Você está prestes a renovar a licença
+            <strong>{{ licenca.codigo }}</strong>.
+
+            <div class="renovacao-modal-destaque">
+                Ao confirmar, a data de vencimento e o status
+                da licença serão atualizados. Deseja continuar?
+            </div>
+
+        </div>
+
+        <div class="renovacao-modal-acoes">
+
+            <button type="button"
+                    id="btnCancelarRenovacao"
+                    class="renovacao-modal-botao renovacao-modal-cancelar">
+                Cancelar
+            </button>
+
+            <button type="button"
+                    id="btnConfirmarRenovacao"
+                    class="renovacao-modal-botao renovacao-modal-confirmar">
+                Confirmar renovação
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const botaoAbrir = document.getElementById("btnRenovarLicenca");
+    const modal = document.getElementById("modalRenovacaoLicenca");
+    const botaoCancelar = document.getElementById("btnCancelarRenovacao");
+    const botaoConfirmar = document.getElementById("btnConfirmarRenovacao");
+    const formulario = document.getElementById("formRenovarLicenca");
+
+    if (!botaoAbrir || !modal || !botaoCancelar ||
+        !botaoConfirmar || !formulario) {
+        console.error(
+            "Renovação: não foi possível localizar todos os elementos do modal."
+        );
+        return;
+    }
+
+    function abrirModal() {
+        modal.hidden = false;
+        modal.classList.add("aberto");
+        modal.setAttribute("aria-hidden", "false");
+        botaoCancelar.focus();
+    }
+
+    function fecharModal() {
+        modal.classList.remove("aberto");
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+        botaoAbrir.focus();
+    }
+
+    botaoAbrir.addEventListener("click", abrirModal);
+    botaoCancelar.addEventListener("click", fecharModal);
+
+    modal.addEventListener("click", function (evento) {
+        if (evento.target === modal) {
+            fecharModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (evento) {
+        if (evento.key === "Escape" && !modal.hidden) {
+            fecharModal();
+        }
+    });
+
+    botaoConfirmar.addEventListener("click", function () {
+        botaoConfirmar.disabled = true;
+        botaoConfirmar.textContent = "Processando...";
+        formulario.requestSubmit();
+    });
+});
+</script>
 
 {% endblock %}

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from .views import (
@@ -31,6 +32,7 @@ from licencas.views import (
     visualizar_licenca,
     editar_licenca,
     excluir_licenca,
+    renovar_licenca,
 )
 
 from ativacoes.views import (
@@ -39,6 +41,11 @@ from ativacoes.views import (
     visualizar_ativacao,
     editar_ativacao,
     excluir_ativacao,
+)
+
+from financeiro.views import (
+    listar_contas_receber,
+    registrar_pagamento_view,
 )
 
 
@@ -147,6 +154,12 @@ urlpatterns = [
     ),
 
     path(
+    	"licencas/<int:id>/renovar/",
+    	renovar_licenca,
+    	name="renovar_licenca",
+    ),
+
+    path(
         "licencas/<int:id>/editar/",
         editar_licenca,
         name="editar_licenca",
@@ -163,6 +176,27 @@ urlpatterns = [
     path("ativacoes/<int:id>/visualizar/", visualizar_ativacao, name="visualizar_ativacao"),
     path("ativacoes/<int:id>/editar/", editar_ativacao, name="editar_ativacao"),
     path("ativacoes/<int:id>/excluir/", excluir_ativacao, name="excluir_ativacao"),
+
+    
+    path(
+        "financeiro/contas-receber/",
+        listar_contas_receber,
+        name="contas_receber",
+    ),
+
+    path(
+    	"financeiro/contas-receber/<int:conta_id>/registrar-pagamento/",
+    	registrar_pagamento_view,
+    	name="registrar_pagamento",
+    ),
+
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html"
+        ),
+        name="login",
+    ),
 
     path(
     	"administracao/",

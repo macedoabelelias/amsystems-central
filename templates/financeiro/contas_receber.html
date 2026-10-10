@@ -1,0 +1,336 @@
+
+{% extends "base.html" %}
+
+{% block title %}Contas a Receber - Central de Licença{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Contas a Receber</h1>
+        <p>Consulte cobranças, recebimentos e saldos pendentes.</p>
+    </div>
+</div>
+
+<div class="dashboard-stats">
+
+    <div class="dashboard-stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Total das Contas</span>
+            <strong class="stat-value">
+                R$ {{ total_original|floatformat:2 }}
+            </strong>
+        </div>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Total Recebido</span>
+            <strong class="stat-value">
+                R$ {{ total_recebido|floatformat:2 }}
+            </strong>
+        </div>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Saldo Pendente</span>
+            <strong class="stat-value">
+                R$ {{ total_pendente|floatformat:2 }}
+            </strong>
+        </div>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <div>
+            <h3>Lista de Contas</h3>
+            <span>Contas não canceladas conforme os filtros selecionados.</span>
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        <form method="get" class="clientes-filtros">
+
+            <div class="filtro-busca">
+                <input
+                    type="text"
+                    name="busca"
+                    value="{{ busca }}"
+                    placeholder="Buscar cliente, descrição, referência ou contrato..."
+                    class="form-control"
+                >
+            </div>
+
+            <div class="filtro-status">
+                <select name="status" class="form-select">
+                    <option value="">Todos os status</option>
+
+                    {% for valor, rotulo in opcoes_status %}
+                        {% if valor != "CANCELADO" %}
+                            <option
+                                value="{{ valor }}"
+                                {% if status == valor %}selected{% endif %}
+                            >
+                                {{ rotulo }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filtro-status">
+                <select name="vencimento" class="form-select">
+                    <option value="">Todos os vencimentos</option>
+                    <option value="vencidas"
+                        {% if vencimento == "vencidas" %}selected{% endif %}>
+                        Vencidas
+                    </option>
+                    <option value="a_vencer"
+                        {% if vencimento == "a_vencer" %}selected{% endif %}>
+                        A vencer
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="btn-secondary">
+                    Buscar
+                </button>
+            </div>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Vencimento</th>
+                        <th>Cliente</th>
+                        <th>Descrição</th>
+                        <th>Valor Original</th>
+                        <th>Recebido</th>
+                        <th>Saldo</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for conta in contas %}
+                    <tr>
+                        <td>{{ conta.data_vencimento|date:"d/m/Y" }}</td>
+
+                        <td>
+                            <strong>{{ conta.cliente.nome_razao_social }}</strong>
+                            <br>
+                            <small>{{ conta.cliente.codigo_cliente }}</small>
+                        </td>
+
+                        <td>
+                            {{ conta.descricao }}
+                            {% if conta.referencia %}
+                                <br>
+                                <small>Ref.: {{ conta.referencia }}</small>
+                            {% endif %}
+                        </td>
+
+                        <td>R$ {{ conta.valor_original|floatformat:2 }}</td>
+
+                        <td>R$ {{ conta.total_recebido|floatformat:2 }}</td>
+
+                        <td>
+                            <strong>
+                                R$ {{ conta.saldo_pendente|floatformat:2 }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {% if conta.status == "PAGO" %}
+                                <span class="status-badge status-ativo">Pago</span>
+                            {% elif conta.status == "PARCIAL" %}
+                                <span class="status-badge">Parcial</span>
+                            {% elif conta.data_vencimento < hoje and conta.saldo_pendente > 0 %}
+                                <span class="status-badge status-desativada">Vencida</span>
+                            {% else %}
+                                <span class="status-badge">Pendente</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <details>
+                                <summary style="cursor: pointer;">
+                                    Ver detalhes
+                                </summary>
+
+                                <div style="min-width: 280px; padding: 12px 0;">
+
+                                    {% if conta.saldo_pendente > 0 %}
+                                        <h4>Registrar recebimento</h4>
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'registrar_pagamento' conta.id %}"
+                                        >
+                                            {% csrf_token %}
+
+                                            <div class="form-group">
+                                                <label for="valor-{{ conta.id }}">
+                                                    Valor (R$)
+                                                </label>
+                                                <input
+                                                    id="valor-{{ conta.id }}"
+                                                    type="number"
+                                                    name="valor"
+                                                    class="form-control"
+                                                    min="0.01"
+                                                    max="{{ conta.saldo_pendente|stringformat:'.2f' }}"
+                                                    step="0.01"
+                                                    required
+                                                >
+                                                <small>
+                                                    Saldo disponível:
+                                                    R$ {{ conta.saldo_pendente|floatformat:2 }}
+                                                </small>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="data-{{ conta.id }}">
+                                                    Data do recebimento
+                                                </label>
+                                                <input
+                                                    id="data-{{ conta.id }}"
+                                                    type="date"
+                                                    name="data_recebimento"
+                                                    class="form-control"
+                                                    value="{{ hoje|date:'Y-m-d' }}"
+                                                    required
+                                                >
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="forma-{{ conta.id }}">
+                                                    Forma de pagamento
+                                                </label>
+                                                <select
+                                                    id="forma-{{ conta.id }}"
+                                                    name="forma_pagamento"
+                                                    class="form-select"
+                                                    required
+                                                >
+                                                    <option value="">Selecione</option>
+                                                    <option value="PIX">PIX</option>
+                                                    <option value="DINHEIRO">Dinheiro</option>
+                                                    <option value="TRANSFERENCIA">Transferência</option>
+                                                    <option value="CARTAO_CREDITO">Cartão de crédito</option>
+                                                    <option value="CARTAO_DEBITO">Cartão de débito</option>
+                                                    <option value="BOLETO">Boleto</option>
+                                                    <option value="OUTRO">Outro</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="identificacao-{{ conta.id }}">
+                                                    Identificação / comprovante
+                                                </label>
+                                                <input
+                                                    id="identificacao-{{ conta.id }}"
+                                                    type="text"
+                                                    name="identificacao"
+                                                    class="form-control"
+                                                    maxlength="200"
+                                                >
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="observacoes-{{ conta.id }}">
+                                                    Observações
+                                                </label>
+                                                <textarea
+                                                    id="observacoes-{{ conta.id }}"
+                                                    name="observacoes"
+                                                    class="form-control"
+                                                    rows="2"
+                                                ></textarea>
+                                            </div>
+
+                                            <button type="submit" class="btn-primary">
+                                                Registrar recebimento
+                                            </button>
+                                        </form>
+
+                                    {% else %}
+                                        <p>Esta conta está quitada.</p>
+                                    {% endif %}
+
+                                    <hr>
+
+                                    <h4>Histórico de recebimentos</h4>
+
+                                    {% for recebimento in conta.recebimentos.all %}
+                                        <div style="padding: 8px 0; border-bottom: 1px solid #ddd;">
+                                            <strong>
+                                                R$ {{ recebimento.valor|floatformat:2 }}
+                                            </strong>
+                                            <br>
+                                            <small>
+                                                Data:
+                                                {{ recebimento.data_recebimento|date:"d/m/Y" }}
+                                            </small>
+                                            <br>
+                                            <small>
+                                                Forma:
+                                                {{ recebimento.get_forma_pagamento_display }}
+                                            </small>
+
+                                            {% if recebimento.identificacao %}
+                                                <br>
+                                                <small>
+                                                    Identificação:
+                                                    {{ recebimento.identificacao }}
+                                                </small>
+                                            {% endif %}
+
+                                            {% if recebimento.observacoes %}
+                                                <br>
+                                                <small>
+                                                    Observações:
+                                                    {{ recebimento.observacoes }}
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    {% empty %}
+                                        <p>Nenhum recebimento registrado.</p>
+                                    {% endfor %}
+
+                                </div>
+                            </details>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            Nenhuma conta a receber encontrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

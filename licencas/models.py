@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from clientes.models import Cliente
@@ -108,3 +109,46 @@ class Licenca(models.Model):
         ordering = ["-criado_em"]
         verbose_name = "Licença"
         verbose_name_plural = "Licenças"
+
+
+class HistoricoRenovacaoLicenca(models.Model):
+
+    licenca = models.ForeignKey(
+        Licenca,
+        on_delete=models.PROTECT,
+        related_name="historico_renovacoes"
+    )
+
+    vencimento_anterior = models.DateField(
+        blank=True,
+        null=True
+    )
+
+    vencimento_novo = models.DateField()
+
+    realizado_em = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    usuario = models.ForeignKey(
+    	settings.AUTH_USER_MODEL,
+    	on_delete=models.SET_NULL,
+    	blank=True,
+    	null=True,
+    	related_name="renovacoes_licencas"
+    )
+
+    observacoes = models.TextField(
+        blank=True
+    )
+
+    class Meta:
+        ordering = ["-realizado_em"]
+        verbose_name = "Histórico de renovação"
+        verbose_name_plural = "Históricos de renovações"
+
+    def __str__(self):
+        return (
+            f"{self.licenca.codigo} - "
+            f"Renovação em {self.realizado_em:%d/%m/%Y}"
+        )
