@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Count
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -7,6 +8,7 @@ from .forms import AtivacaoForm
 from .models import Ativacao
 
 
+@login_required
 def listar_ativacoes(request):
     busca = request.GET.get("busca", "").strip()
     status = request.GET.get("status", "").strip()
@@ -46,6 +48,7 @@ def listar_ativacoes(request):
     return render(request, "ativacoes/ativacoes.html", contexto)
 
 
+@login_required
 def nova_ativacao(request):
     if request.method == "POST":
         form = AtivacaoForm(request.POST)
@@ -78,6 +81,7 @@ def nova_ativacao(request):
     )
 
 
+@login_required
 def visualizar_ativacao(request, id):
     ativacao = get_object_or_404(
         Ativacao.objects.select_related(
@@ -95,6 +99,7 @@ def visualizar_ativacao(request, id):
     )
 
 
+@login_required
 def editar_ativacao(request, id):
     ativacao = get_object_or_404(Ativacao, id=id)
     status_anterior = ativacao.status
@@ -141,6 +146,7 @@ def editar_ativacao(request, id):
     )
 
 
+@login_required
 def excluir_ativacao(request, id):
     ativacao = get_object_or_404(
         Ativacao.objects.select_related("licenca", "licenca__cliente"),

@@ -1,9 +1,11 @@
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.decorators import login_required
 
 from .forms import PlanoForm
 from .models import Plano
 
 
+@login_required
 def listar_planos(request):
     planos = Plano.objects.all()
 
@@ -16,6 +18,7 @@ def listar_planos(request):
     )
 
 
+@login_required
 def novo_plano(request):
     if request.method == "POST":
         form = PlanoForm(request.POST)
@@ -37,6 +40,7 @@ def novo_plano(request):
     )
 
 
+@login_required
 def editar_plano(request, id):
     plano = get_object_or_404(Plano, id=id)
 
@@ -61,6 +65,7 @@ def editar_plano(request, id):
     )
 
 
+@login_required
 def visualizar_plano(request, id):
     plano = get_object_or_404(Plano, id=id)
 
@@ -73,6 +78,7 @@ def visualizar_plano(request, id):
     )
 
 
+@login_required
 def excluir_plano(request, id):
     plano = get_object_or_404(Plano, id=id)
 

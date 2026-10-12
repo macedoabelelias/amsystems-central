@@ -1,9 +1,11 @@
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.decorators import login_required
 
 from .forms import ContratoForm
 from .models import Contrato
 
 
+@login_required
 def listar_contratos(request):
 
     contratos = Contrato.objects.select_related(
@@ -44,6 +46,7 @@ def listar_contratos(request):
     )
 
 
+@login_required
 def novo_contrato(request):
 
     if request.method == "POST":
@@ -74,6 +77,7 @@ def novo_contrato(request):
     )
 
 
+@login_required
 def visualizar_contrato(request, id):
 
     contrato = get_object_or_404(
@@ -93,6 +97,7 @@ def visualizar_contrato(request, id):
     )
 
 
+@login_required
 def editar_contrato(request, id):
 
     contrato = get_object_or_404(
@@ -132,6 +137,7 @@ def editar_contrato(request, id):
     )
 
 
+@login_required
 def excluir_contrato(request, id):
 
     contrato = get_object_or_404(

@@ -14,6 +14,7 @@ from .models import HistoricoRenovacaoLicenca, Licenca
 
 
 
+@login_required
 def listar_licencas(request):
 
     licencas = Licenca.objects.select_related(
@@ -94,6 +95,7 @@ def listar_licencas(request):
     )
 
 
+@login_required
 def nova_licenca(request):
 
     if request.method == "POST":
@@ -124,6 +126,7 @@ def nova_licenca(request):
     )
 
 
+@login_required
 def visualizar_licenca(request, id):
 
     licenca = get_object_or_404(
@@ -144,6 +147,7 @@ def visualizar_licenca(request, id):
     )
 
 
+@login_required
 def editar_licenca(request, id):
 
     licenca = get_object_or_404(
@@ -183,6 +187,7 @@ def editar_licenca(request, id):
     )
 
 
+@login_required
 def excluir_licenca(request, id):
 
     licenca = get_object_or_404(

@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
 from clientes.models import Cliente
@@ -12,6 +13,7 @@ from ativacoes.models import Ativacao
 from planos.forms import PlanoForm
 
 
+@login_required
 def dashboard(request):
 
     hoje = timezone.localdate()
@@ -119,6 +121,7 @@ def dashboard(request):
         contexto
     )
 
+@login_required
 def clientes(request):
 
     clientes = Cliente.objects.all()
@@ -156,6 +159,7 @@ def clientes(request):
         contexto
     )
 
+@login_required
 def novo_cliente(request):
 
     from clientes.forms import ClienteForm
@@ -192,6 +196,7 @@ def novo_cliente(request):
         contexto
     )
 
+@login_required
 def editar_cliente(request, id):
 
     from clientes.forms import ClienteForm
@@ -241,6 +246,7 @@ def editar_cliente(request, id):
         contexto
     )
 
+@login_required
 def planos(request):
 
     planos = Plano.objects.all()
@@ -281,6 +287,7 @@ def planos(request):
 # NOVO PLANO
 # ============================================================
 
+@login_required
 def novo_plano(request):
 
     if request.method == "POST":
@@ -309,6 +316,7 @@ def novo_plano(request):
 # ADMINISTRAÇÃO DA CENTRAL DE LICENÇA
 # ============================================================
 
+@login_required
 def administracao(request):
 
     contexto = {
