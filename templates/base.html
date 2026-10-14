@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -17,25 +18,22 @@
 
     <div class="app-container">
 
-        <!-- =====================================================
-             MENU LATERAL
-        ====================================================== -->
+        <!-- MENU LATERAL -->
 
         <aside class="sidebar">
 
             <div class="sidebar-brand">
 
-                <div class="brand-icon">
-                    AM
-                </div>
-
-                <div class="brand-text">
-                    <strong>AM Systems</strong>
-                    <span>Central de Licença</span>
-                </div>
-
+            <div class="brand-icon brand-logo">
+                <img
+                    src="/static/img/AM%20Systems_%20Central%20de%20Licen%C3%A7a.png"
+                    alt="AM Systems"
+                >
             </div>
 
+
+
+            </div>
 
             <nav class="sidebar-menu">
 
@@ -74,7 +72,6 @@
                     <span>Contas a Receber</span>
                 </a>
 
-
                 <div class="menu-divider"></div>
 
                 <a href="{% url 'administracao' %}" class="menu-item">
@@ -82,23 +79,16 @@
                     <span>Administração</span>
                 </a>
 
-
             </nav>
 
-
             <div class="sidebar-footer">
-
                 <span>AM Systems Software</span>
                 <small>Central de Licença</small>
-
             </div>
 
         </aside>
 
-
-        <!-- =====================================================
-             ÁREA PRINCIPAL
-        ====================================================== -->
+        <!-- ÁREA PRINCIPAL -->
 
         <main class="main-content">
 
@@ -107,37 +97,38 @@
             <header class="topbar">
 
                 <div class="topbar-title">
-
-                    <span class="topbar-section">
-                        AM SYSTEMS
-                    </span>
-
-                    <span class="topbar-separator">
-                        /
-                    </span>
-
-                    <span>
-                        Central de Licença
-                    </span>
-
+                    <span class="topbar-section">AM SYSTEMS</span>
+                    <span class="topbar-separator">/</span>
+                    <span>Central de Licença</span>
                 </div>
-
 
                 <div class="topbar-user">
 
-                    <div class="user-avatar">
-                        A
-                    </div>
+                    <div class="user-avatar">A</div>
 
                     <div class="user-info">
                         <strong>Administrador</strong>
                         <span>Central</span>
                     </div>
 
+                    <!-- BOTÃO SAIR -->
+
+                    <form method="post"
+                          action="{% url 'logout' %}"
+                          style="margin-left: 16px;">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-outline-secondary btn-sm">
+                            Sair
+                        </button>
+
+                    </form>
+
                 </div>
 
             </header>
-
 
             <!-- CONTEÚDO -->
 
@@ -151,7 +142,6 @@
         </main>
 
     </div>
-
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

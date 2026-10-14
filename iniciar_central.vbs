@@ -1,3 +1,4 @@
+
 Set WshShell = CreateObject("WScript.Shell")
 
 pasta = "C:\amsystems-central"
@@ -24,11 +25,16 @@ If Not CentralRespondendo(url) Then
 End If
 
 If CentralRespondendo(url) Then
-    WshShell.Run """C:\Program Files\Google\Chrome\Application\chrome.exe"" --incognito " & url, 1, False
+
+    ' Abre a Central em uma janela normal do Chrome
+    WshShell.Run """C:\Program Files\Google\Chrome\Application\chrome.exe"" " & url, 1, False
+
 Else
+
     MsgBox "A Central de Licenca nao respondeu na porta 8001." & vbCrLf & _
            "Verifique o servidor antes de tentar novamente.", _
            vbExclamation, "AM Systems"
+
 End If
 
 Function CentralRespondendo(endereco)
@@ -46,4 +52,3 @@ Function CentralRespondendo(endereco)
     Err.Clear
     On Error GoTo 0
 End Function
-

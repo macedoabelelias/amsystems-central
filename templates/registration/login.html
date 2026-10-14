@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
@@ -27,6 +27,17 @@
             border-radius: 16px;
             box-shadow: 0 12px 40px rgba(25, 55, 43, .12);
         }
+
+
+        .logo-login {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            margin: 0 auto 20px;
+            border-radius: 8px;
+        }
+
 
         h1 {
             margin: 0 0 8px;
@@ -80,9 +91,13 @@
     </style>
 </head>
 <body>
-    <main class="login-card">
-        <h1>AM Systems</h1>
-        <p class="subtitle">Central de Licença</p>
+
+<main class="login-card">
+    <img
+        src="/static/img/AM%20Systems_%20Central%20de%20Licen%C3%A7a.png"
+        alt="AM Systems - Central de Licença"
+        class="logo-login"
+    >
 
         <form method="post">
             {% csrf_token %}

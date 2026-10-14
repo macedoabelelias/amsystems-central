@@ -121,11 +121,24 @@ class ContratoForm(forms.ModelForm):
         }
 
 
-    def __init__(self, *args, **kwargs):
 
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    
+        # CLIENTE
+        self.fields["cliente"].empty_label = "Selecione um cliente"
+
+        # PLANO
+        self.fields["plano"].empty_label = "Selecione um plano"
+
+        # TIPO DE COBRANÇA
+        self.fields["tipo_cobranca"].choices = [
+            ("", "Selecione o tipo de cobrança"),
+            *Contrato.TipoCobranca.choices,
+        ]
+
+
+
     def clean(self):
 
         cleaned_data = super().clean()
