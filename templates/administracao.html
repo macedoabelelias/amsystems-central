@@ -1,4 +1,4 @@
-```html
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -61,7 +61,7 @@
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 16px;
-        margin-bottom: 32px;
+        margin-bottom: 22px;
     }
 
     .admin-stat {
@@ -85,6 +85,49 @@
         font-weight: 800;
         line-height: 1.2;
         margin-top: 12px;
+    }
+
+    .admin-account {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+        padding: 20px 24px;
+        border: 1px solid #dbe5f0;
+        border-radius: 16px;
+        background: #f8fafc;
+    }
+
+    .admin-account h3 {
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0 0 6px;
+    }
+
+    .admin-account p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .admin-account a {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .admin-account a:hover {
+        background: #334155;
     }
 
     .admin-section-title {
@@ -156,47 +199,6 @@
         font-weight: 700;
     }
 
-    .admin-technical {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 18px;
-        flex-wrap: wrap;
-        margin-top: 28px;
-        padding: 22px 24px;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        background: #f8fafc;
-    }
-
-    .admin-technical h3 {
-        color: #0f172a;
-        font-size: 15px;
-        font-weight: 750;
-        margin: 0 0 6px;
-    }
-
-    .admin-technical p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .admin-technical a {
-        display: inline-block;
-        padding: 10px 15px;
-        border-radius: 10px;
-        background: #0f172a;
-        color: #ffffff;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    .admin-technical a:hover {
-        background: #334155;
-    }
-
     @media (max-width: 1100px) {
         .admin-stats {
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -265,6 +267,19 @@
 
     </div>
 
+    <div class="admin-account">
+        <div>
+            <h3>Conta do Administrador</h3>
+            <p>
+                Gerencie o e-mail e a senha utilizados para acessar a Central de Licença.
+            </p>
+        </div>
+
+        <a href="{% url 'conta_administrador' %}">
+            Gerenciar minha conta →
+        </a>
+    </div>
+
     <h2 class="admin-section-title">Gestão da plataforma</h2>
     <p class="admin-section-description">
         Selecione um módulo para consultar e administrar seus registros.
@@ -307,17 +322,6 @@
             <span class="admin-module-link">Acessar ativações →</span>
         </a>
 
-    </div>
-
-    <div class="admin-technical">
-        <div>
-            <h3>Administração técnica do Django</h3>
-            <p>
-                Acesse a interface interna para operações técnicas e manutenção.
-            </p>
-        </div>
-
-        <a href="/admin/">Abrir Django Admin ↗</a>
     </div>
 
 </div>

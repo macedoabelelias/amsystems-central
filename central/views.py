@@ -1,7 +1,13 @@
 from datetime import timedelta
 
+
 from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import get_user_model
+
 from django.utils import timezone
 
 from clientes.models import Cliente
@@ -331,4 +337,65 @@ def administracao(request):
         request,
         "administracao.html",
         contexto,
+    )
+
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+
+
+@login_required
+def conta_administrador(request):
+    if not request.user.is_superuser:
+        messages.error(
+            request,
+            "Somente o administrador principal pode acessar esta página."
+        )
+        return redirect("dashboard")
+
+    senha_form = PasswordChangeForm(request.user)
+
+    if request.method == "POST":
+        acao = request.POST.get("acao", "")
+
+        if acao == "email":
+            novo_email = request.POST.get("email", "").strip()
+
+            try:
+                validate_email(novo_email)
+
+                request.user.email = novo_email
+                request.user.save(update_fields=["email"])
+
+                messages.success(request, "E-mail atualizado com sucesso.")
+                return redirect("conta_administrador")
+
+            except ValidationError:
+                messages.error(request, "Informe um endereço de e-mail válido.")
+
+        elif acao == "senha":
+            senha_form = PasswordChangeForm(
+                request.user,
+                request.POST
+            )
+
+            if senha_form.is_valid():
+                usuario = senha_form.save()
+                update_session_auth_hash(request, usuario)
+
+                messages.success(request, "Senha alterada com sucesso.")
+                return redirect("conta_administrador")
+
+            messages.error(
+                request,
+                "Não foi possível alterar a senha. Confira os campos informados."
+            )
+
+    return render(
+        request,
+        "conta_administrador.html",
+        {
+            "senha_form": senha_form,
+            "email_atual": request.user.email,
+        }
     )

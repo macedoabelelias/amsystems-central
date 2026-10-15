@@ -81,8 +81,8 @@ INSTALLED_APPS = [
     "licencas",
     "ativacoes",
     "financeiro",
+    "backups.apps.BackupsConfig",
 ]
-
 
 # ============================================================
 # MIDDLEWARE

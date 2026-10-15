@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+
+    <div class="mb-4">
+        <h2>Conta do Administrador</h2>
+        <p class="text-muted">
+            Gerencie o e-mail e a senha utilizados para acessar a Central de Licença.
+        </p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-3">Alterar e-mail</h5>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="email">
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-mail do administrador</label>
+                    <input
+                        type="email"
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        value="{{ email_atual }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Salvar e-mail
+                </button>
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-2">🔒 Alterar senha</h5>
+            <p class="text-muted mb-4">
+                Para sua segurança, confirme a senha atual antes de cadastrar uma nova.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="senha">
+
+                {{ senha_form.non_field_errors }}
+
+                {% for campo in senha_form %}
+                    <div class="mb-3">
+                        <label for="{{ campo.id_for_label }}" class="form-label">
+                            {% if campo.name == "old_password" %}
+                                Senha atual
+                            {% elif campo.name == "new_password1" %}
+                                Nova senha
+                            {% elif campo.name == "new_password2" %}
+                                Confirmar nova senha
+                            {% else %}
+                                {{ campo.label }}
+                            {% endif %}
+                        </label>
+
+                        <input
+                            type="password"
+                            name="{{ campo.html_name }}"
+                            id="{{ campo.id_for_label }}"
+                            class="form-control"
+                            autocomplete="{% if campo.name == 'old_password' %}current-password{% else %}new-password{% endif %}"
+                            required
+                        >
+
+                        {% if campo.name == "new_password1" %}
+                            <div class="form-text mt-2">
+                                A senha deve ter pelo menos 8 caracteres, não ser muito comum,
+                                não ser composta apenas por números e não ser excessivamente
+                                semelhante às suas informações pessoais.
+                            </div>
+                        {% endif %}
+
+                        {% for erro in campo.errors %}
+                            <div class="text-danger small mt-1">{{ erro }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary">
+                    Alterar senha
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <a href="{% url 'administracao' %}" class="btn btn-outline-secondary">
+        Voltar à Administração
+    </a>
+
+</div>
+{% endblock %}

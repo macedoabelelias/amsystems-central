@@ -4,6 +4,7 @@ from django.urls import path
 
 from .views import (
     administracao,
+    conta_administrador,
     dashboard,
     clientes,
     novo_cliente,
@@ -16,6 +17,12 @@ from planos.views import (
     visualizar_plano,
     editar_plano,
     excluir_plano,
+)
+
+from backups.views import (
+    pagina_backups,
+    executar_backup_manual,
+    restaurar_backup,
 )
 
 from contratos.views import (
@@ -249,6 +256,32 @@ urlpatterns = [
     	administracao,
     	name="administracao",
     ),
+
+    path(
+        "administracao/conta/",
+        conta_administrador,
+        name="conta_administrador",
+    ),
+
+    path(
+    	"backups/",
+    	pagina_backups,
+    	name="backups",
+    ),
+
+    path(
+        "backups/executar/",
+        executar_backup_manual,
+        name="executar_backup_manual",
+    ),
+
+    
+    path(
+        "backups/restaurar/",
+        restaurar_backup,
+        name="restaurar_backup",
+    ),
+
 
     path(
         "admin/",

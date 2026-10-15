@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Backups - Central de Licença{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Backups</h1>
+            <p class="text-muted mb-0">
+                Proteção e cópias de segurança da Central de Licença.
+            </p>
+        </div>
+        <span class="badge text-bg-secondary">Módulo de Backup</span>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- BACKUP MANUAL -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row
+                        justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h2 class="h5 mb-2">Backup manual</h2>
+                    <p class="text-muted mb-0">
+                        Gere uma cópia de segurança do banco de dados
+                        e dos arquivos do projeto.
+                    </p>
+                </div>
+
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-primary px-4 py-2" data-bs-toggle="modal"
+                        data-bs-target="#modalBackup">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Executar backup
+                    </button>
+
+                    <button type="button" class="btn btn-outline-warning px-4 py-2" data-bs-toggle="modal"
+                        data-bs-target="#modalRestaurarBackup">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>
+                        Restaurar backup
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORMAÇÕES -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="fs-2 me-3">🛡️</div>
+                        <div>
+                            <h2 class="h5 mb-1">Segurança dos dados</h2>
+                            <p class="text-muted small mb-0">
+                                Serviço de backup existente
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="mb-0">
+                        As cópias de segurança incluem o banco de dados,
+                        com verificação de integridade, e os arquivos
+                        do projeto em um pacote ZIP.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Armazenamento</h2>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <span class="fs-4 me-3">💾</span>
+                        <div>
+                            <strong>Destino principal</strong>
+                            <div class="text-muted">
+                                E:\Backup-AMSystems
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start">
+                        <span class="fs-4 me-3">📁</span>
+                        <div>
+                            <strong>Destino alternativo</strong>
+                            <div class="text-muted">
+                                C:\Backup-AMSystems
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-muted small mt-3 mb-0">
+                        O serviço utiliza o primeiro destino disponível
+                        para gravar as cópias.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <div class="d-flex flex-column flex-md-row
+                        justify-content-between align-items-md-center mb-3 gap-2">
+                <div>
+                    <h2 class="h5 mb-1">Histórico de backups</h2>
+                    <p class="text-muted small mb-0">
+                        Registro das cópias de segurança executadas.
+                    </p>
+                </div>
+
+                <span class="badge text-bg-secondary">
+                    {{ historico|length }} registro(s)
+                </span>
+            </div>
+
+            {% if historico %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Data e hora</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Destino</th>
+                            <th>Arquivos</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for registro in historico %}
+                        <tr>
+                            <td class="text-nowrap">
+                                {% if registro.data_inicio %}
+                                {{ registro.data_inicio|slice:":10" }}
+                                {{ registro.data_inicio|slice:"11:19" }}
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if registro.tipo == "manual" %}
+                                <span class="badge text-bg-primary">
+                                    Manual
+                                </span>
+                                {% else %}
+                                <span class="badge text-bg-info">
+                                    Automático
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if registro.status == "sucesso" %}
+                                <span class="badge text-bg-success">
+                                    Concluído
+                                </span>
+                                {% else %}
+                                <span class="badge text-bg-danger">
+                                    Falha
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="small text-break">
+                                    {{ registro.destino|default:"—" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if registro.arquivos %}
+                                <ul class="list-unstyled mb-0 small">
+                                    {% for arquivo in registro.arquivos %}
+                                    <li class="text-break mb-1">
+                                        <i class="bi bi-file-earmark me-1"></i>
+                                        {{ arquivo.nome }}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-muted">Nenhum arquivo registrado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="fs-1 mb-2">🗂️</div>
+                <h3 class="h6">Nenhum backup registrado</h3>
+                <p class="text-muted mb-0">
+                    Quando uma cópia for executada, ela aparecerá aqui.
+                </p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- MODAL DE CONFIRMAÇÃO DO BACKUP MANUAL -->
+<div class="modal fade"
+     id="modalBackup"
+     tabindex="-1"
+     aria-labelledby="modalBackupLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="modalBackupLabel">
+                    <i class="bi bi-shield-check text-primary me-2"></i>
+                    Confirmar backup manual
+                </h2>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cancelar"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <p class="mb-4">
+                    Deseja iniciar uma cópia de segurança da Central de Licença?
+                </p>
+
+                <div class="mb-3">
+                    <strong>Banco de dados</strong>
+                    <p class="text-muted small mb-0">
+                        Será criada uma cópia com verificação de integridade.
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <strong>Arquivos do projeto</strong>
+                    <p class="text-muted small mb-0">
+                        Os arquivos serão reunidos em um pacote ZIP.
+                    </p>
+                </div>
+
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    A operação poderá levar alguns instantes.
+                    Aguarde a confirmação antes de fechar a página.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <form method="post"
+                      action="{% url 'executar_backup_manual' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Confirmar backup
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL DE SELEÇÃO DO BACKUP PARA RESTAURAÇÃO -->
+<div class="modal fade"
+     id="modalRestaurarBackup"
+     tabindex="-1"
+     aria-labelledby="modalRestaurarBackupLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="modalRestaurarBackupLabel">
+                    <i class="bi bi-arrow-counterclockwise text-warning me-2"></i>
+                    Restaurar backup
+                </h2>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <p class="text-muted">
+                    Selecione o backup desejado pela data e pelo horário.
+                </p>
+
+                {% if backups_disponiveis %}
+                    <form method="post"
+                          action="{% url 'restaurar_backup' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="backupSelecionado"
+                                   class="form-label fw-semibold">
+                                Backup disponível
+                            </label>
+
+                            <select class="form-select"
+                                    id="backupSelecionado"
+                                    name="backup"
+                                    required>
+                                <option value="">
+                                    Selecione um backup...
+                                </option>
+
+                                {% for backup in backups_disponiveis %}
+                                    <option value="{{ backup.nome }}">
+                                        {{ backup.data|date:"d/m/Y H:i" }}
+                                        — {{ backup.tipo }}
+                                        — {{ backup.nome }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            A restauração poderá substituir dados atuais.
+                            Antes de prosseguir, será necessário validar
+                            o arquivo e proteger os dados existentes.
+                        </div>
+
+                        <div class="modal-footer px-0 pb-0">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-warning">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                Prosseguir com a restauração
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Nenhum arquivo de backup foi encontrado nos
+                        diretórios configurados.
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
