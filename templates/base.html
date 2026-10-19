@@ -139,12 +139,33 @@
 
             <!-- CONTEÚDO -->
 
-            <section class="content-area">
+            
+<section class="content-area">
 
-                {% block content %}
-                {% endblock %}
+    {% if messages %}
+        <div class="container-fluid px-0 mb-3">
+            {% for message in messages %}
+                <div
+                    class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                    role="alert"
+                >
+                    {{ message }}
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Fechar"
+                    ></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
-            </section>
+    {% block content %}
+    {% endblock %}
+
+</section>
+
 
         </main>
 

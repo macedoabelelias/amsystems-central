@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
@@ -202,6 +202,8 @@ def novo_cliente(request):
         contexto
     )
 
+
+
 @login_required
 def editar_cliente(request, id):
 
@@ -251,6 +253,55 @@ def editar_cliente(request, id):
         "cliente_form.html",
         contexto
     )
+
+
+@login_required
+def alterar_status_cliente(request, id):
+    if request.method != "POST":
+        messages.error(
+            request,
+            "Esta ação precisa ser confirmada pelo formulário."
+        )
+        return redirect("clientes")
+
+    cliente = get_object_or_404(Cliente, pk=id)
+
+    acao = request.POST.get("acao", "").strip()
+
+    if acao == "encerrar":
+        if not cliente.ativo:
+            messages.info(
+                request,
+                "Este cliente já está inativo."
+            )
+        else:
+            cliente.ativo = False
+            cliente.save(update_fields=["ativo", "atualizado_em"])
+            messages.success(
+                request,
+                f"Cadastro de {cliente.nome_razao_social} encerrado. "
+                "O histórico foi preservado."
+            )
+
+    elif acao == "reativar":
+        if cliente.ativo:
+            messages.info(
+                request,
+                "Este cliente já está ativo."
+            )
+        else:
+            cliente.ativo = True
+            cliente.save(update_fields=["ativo", "atualizado_em"])
+            messages.success(
+                request,
+                f"Cadastro de {cliente.nome_razao_social} reativado."
+            )
+
+    else:
+        messages.error(request, "Ação inválida. Nenhuma alteração realizada.")
+
+    return redirect("clientes")
+
 
 @login_required
 def planos(request):

@@ -1,5 +1,9 @@
+
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db.models.deletion import ProtectedError
+
 
 from .forms import ContratoForm
 from .models import Contrato
@@ -137,6 +141,7 @@ def editar_contrato(request, id):
     )
 
 
+
 @login_required
 def excluir_contrato(request, id):
 
@@ -147,11 +152,30 @@ def excluir_contrato(request, id):
 
     if request.method == "POST":
 
-        contrato.delete()
+        numero = contrato.numero
 
-        return redirect(
-            "contratos"
+        try:
+            contrato.delete()
+
+        except ProtectedError:
+            messages.error(
+                request,
+                (
+                    f"O contrato {numero} não pode ser excluído "
+                    "porque existem registros vinculados, como "
+                    "licenças ou informações financeiras. "
+                    "O histórico foi preservado."
+                ),
+            )
+
+            return redirect("contratos")
+
+        messages.success(
+            request,
+            f"Contrato {numero} excluído com sucesso.",
         )
+
+        return redirect("contratos")
 
     return render(
         request,
@@ -160,3 +184,33 @@ def excluir_contrato(request, id):
             "contrato": contrato,
         },
     )
+
+
+@login_required
+def encerrar_contrato(request, id):
+    if request.method != "POST":
+        messages.error(
+            request,
+            "O encerramento precisa ser confirmado pelo formulário."
+        )
+        return redirect("contratos")
+
+    contrato = get_object_or_404(Contrato, id=id)
+
+    if contrato.status == Contrato.Status.ENCERRADO:
+        messages.info(
+            request,
+            f"O contrato {contrato.numero} já está encerrado."
+        )
+        return redirect("contratos")
+
+    contrato.status = Contrato.Status.ENCERRADO
+    contrato.save(update_fields=["status"])
+
+    messages.success(
+        request,
+        f"Contrato {contrato.numero} encerrado. "
+        "A licença e os registros financeiros foram preservados."
+    )
+
+    return redirect("contratos")

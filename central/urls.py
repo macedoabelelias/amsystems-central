@@ -9,6 +9,7 @@ from .views import (
     clientes,
     novo_cliente,
     editar_cliente,
+    alterar_status_cliente,
     planos,
     novo_plano,
 )
@@ -31,6 +32,7 @@ from contratos.views import (
     visualizar_contrato,
     editar_contrato,
     excluir_contrato,
+    encerrar_contrato,
 )
 
 from licencas.views import (
@@ -40,6 +42,8 @@ from licencas.views import (
     editar_licenca,
     excluir_licenca,
     renovar_licenca,
+    suspender_licenca,
+    reativar_licenca,
 )
 
 from ativacoes.views import (
@@ -80,6 +84,12 @@ urlpatterns = [
         "clientes/<int:id>/editar/",
         editar_cliente,
         name="editar_cliente",
+    ),
+
+        path(
+        "clientes/<int:id>/status/",
+        alterar_status_cliente,
+        name="alterar_status_cliente",
     ),
 
     path(
@@ -142,7 +152,13 @@ urlpatterns = [
         name="excluir_contrato",
     ),
 
-        path(
+    path(
+        "contratos/<int:id>/encerrar/",
+        encerrar_contrato,
+        name="encerrar_contrato",
+    ),
+
+    path(
         "licencas/",
         listar_licencas,
         name="licencas",
@@ -164,6 +180,18 @@ urlpatterns = [
     	"licencas/<int:id>/renovar/",
     	renovar_licenca,
     	name="renovar_licenca",
+    ),
+
+    path(
+        "licencas/<int:id>/suspender/",
+        suspender_licenca,
+        name="suspender_licenca",
+    ),
+
+    path(
+        "licencas/<int:id>/reativar/",
+        reativar_licenca,
+        name="reativar_licenca",
     ),
 
     path(

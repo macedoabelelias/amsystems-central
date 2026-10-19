@@ -526,6 +526,21 @@
         font-size: 13px;
     }
 
+    
+.acao-btn.encerrar {
+    background: #fff4d6;
+    border: 1px solid #f0dfaa;
+    color: #9a6700;
+}
+
+.acao-btn.encerrar:hover {
+    background: #ffe9a8;
+    border-color: #e7cf82;
+    color: #795400;
+    transform: translateY(-1px);
+}
+
+
 
     /* ============================================================
        RESPONSIVO
@@ -837,18 +852,15 @@
 
                                 <td>
 
-                                    <div class="contrato-acoes">
-
+                                    
+<div class="contrato-acoes">
     <a
         href="{% url 'visualizar_contrato' contrato.id %}"
         class="acao-btn"
         title="Visualizar"
         aria-label="Visualizar contrato"
     >
-        <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="acao-icone">
             <path
                 d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
                 fill="none"
@@ -868,17 +880,13 @@
         </svg>
     </a>
 
-
     <a
         href="{% url 'editar_contrato' contrato.id %}"
         class="acao-btn editar"
         title="Editar"
         aria-label="Editar contrato"
     >
-        <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="acao-icone">
             <path
                 d="M4 16.5V20h3.5L18.8 8.7l-3.5-3.5L4 16.5Z"
                 fill="none"
@@ -896,17 +904,13 @@
         </svg>
     </a>
 
-
     <a
         href="{% url 'excluir_contrato' contrato.id %}"
         class="acao-btn excluir"
         title="Excluir"
         aria-label="Excluir contrato"
     >
-        <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="acao-icone">
             <path
                 d="M5 7h14"
                 fill="none"
@@ -939,42 +943,268 @@
         </svg>
     </a>
 
-</div>
-                                </td>
-
-                            </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        {% else %}
-
-            <div class="contratos-vazio">
-
-                <div class="contratos-vazio-icon">
-
-                    <i class="fas fa-file-contract"></i>
+    
+    {% if contrato.status == "ATIVO" or contrato.status == "SUSPENSO" %}
+        <form
+            method="post"
+            action="{% url 'encerrar_contrato' contrato.id %}"
+            style="display: inline-flex; margin: 0;"
+            
+        >
+            {% csrf_token %}
+            <button
+                type="submit"
+                class="acao-btn encerrar"
+                title="Encerrar contrato"
+                aria-label="Encerrar contrato"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="acao-icone">
+                    <path
+                        d="M12 3v18M5 12h14"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    />
+                </svg>
+            </button>
+        </form>
+    {% endif %}
 
                 </div>
+            </td>
+        </tr>
+    {% endfor %}
 
-                <h3>Nenhum contrato encontrado</h3>
-
-                <p>
-                    Não existem contratos correspondentes aos filtros informados.
-                </p>
-
-            </div>
-
-        {% endif %}
-
-
+    </tbody>
+    </table>
     </div>
+{% else %}
+    <div class="contratos-vazio">
+        <div class="contratos-vazio-icon">
+            <i class="fas fa-file-contract"></i>
+        </div>
+        <h3>Nenhum contrato encontrado</h3>
+        <p>
+            Não existem contratos correspondentes aos filtros informados.
+        </p>
+    </div>
+{% endif %}
 
 </div>
+
+
+<div id="modalEncerrarContrato" class="modal-encerrar-overlay" hidden>
+    <div
+        class="modal-encerrar-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalEncerrarTitulo"
+        aria-describedby="modalEncerrarDescricao"
+    >
+        <div class="modal-encerrar-icone">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    d="M12 3v18M5 12h14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                />
+            </svg>
+        </div>
+
+        <h2 id="modalEncerrarTitulo">Encerrar contrato?</h2>
+
+        <p id="modalEncerrarDescricao">
+            Confirma o encerramento deste contrato? O histórico e os registros
+            vinculados serão preservados.
+        </p>
+
+        <div class="modal-encerrar-acoes">
+            <button type="button" id="btnCancelarEncerramento">
+                Voltar
+            </button>
+
+            <button type="button" id="btnConfirmarEncerramento">
+                Confirmar encerramento
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-encerrar-overlay[hidden] {
+        display: none !important;
+    }
+
+    .modal-encerrar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(3px);
+    }
+
+    .modal-encerrar-card {
+        width: 100%;
+        max-width: 430px;
+        padding: 30px;
+        border: 1px solid #e5eaf0;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+        text-align: center;
+        animation: modalEncerrarEntrada 0.18s ease-out;
+    }
+
+    .modal-encerrar-icone {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 18px;
+        border-radius: 15px;
+        background: #fff4d6;
+        color: #9a6700;
+    }
+
+    .modal-encerrar-icone svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .modal-encerrar-card h2 {
+        margin: 0 0 10px;
+        color: #172033;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .modal-encerrar-card p {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .modal-encerrar-acoes {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 26px;
+    }
+
+    .modal-encerrar-acoes button {
+        min-height: 42px;
+        padding: 0 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    #btnCancelarEncerramento {
+        border: 1px solid #dbe2ea;
+        background: #ffffff;
+        color: #475569;
+    }
+
+    #btnCancelarEncerramento:hover {
+        background: #f1f5f9;
+    }
+
+    #btnConfirmarEncerramento {
+        border: 1px solid #b7791f;
+        background: #b7791f;
+        color: #ffffff;
+    }
+
+    #btnConfirmarEncerramento:hover {
+        background: #986515;
+        transform: translateY(-1px);
+    }
+
+    @keyframes modalEncerrarEntrada {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .modal-encerrar-card {
+            padding: 24px 18px;
+        }
+
+        .modal-encerrar-acoes {
+            flex-direction: column-reverse;
+        }
+
+        .modal-encerrar-acoes button {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("modalEncerrarContrato");
+    const btnCancelar = document.getElementById("btnCancelarEncerramento");
+    const btnConfirmar = document.getElementById("btnConfirmarEncerramento");
+
+    if (!modal || !btnCancelar || !btnConfirmar) {
+        return;
+    }
+
+    let formularioPendente = null;
+
+    document.querySelectorAll('form[action*="/encerrar/"]').forEach(function (formulario) {
+        formulario.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            formularioPendente = formulario;
+            modal.hidden = false;
+            btnCancelar.focus();
+        });
+    });
+
+    function fecharModal() {
+        modal.hidden = true;
+        formularioPendente = null;
+    }
+
+    btnCancelar.addEventListener("click", fecharModal);
+
+    btnConfirmar.addEventListener("click", function () {
+        if (formularioPendente) {
+            const formulario = formularioPendente;
+            fecharModal();
+            formulario.submit();
+        }
+    });
+
+    modal.addEventListener("click", function (evento) {
+        if (evento.target === modal) {
+            fecharModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (evento) {
+        if (evento.key === "Escape" && !modal.hidden) {
+            fecharModal();
+        }
+    });
+});
+</script>
 
 {% endblock %}

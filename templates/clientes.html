@@ -36,38 +36,23 @@
 
             <div class="filtro-busca">
 
-                <input
-                    type="text"
-                    name="busca"
-                    value="{{ busca }}"
-                    placeholder="Buscar por código, razão social, CPF/CNPJ ou e-mail..."
-                    class="form-control"
-                >
+                <input type="text" name="busca" value="{{ busca }}"
+                    placeholder="Buscar por código, razão social, CPF/CNPJ ou e-mail..." class="form-control">
 
             </div>
 
 
             <div class="filtro-status">
 
-                <select
-                    name="status"
-                    class="form-select"
-                    onchange="this.form.submit()"
-                >
+                <select name="status" class="form-select" onchange="this.form.submit()">
 
                     <option value="">Todos</option>
 
-                    <option
-                        value="ativos"
-                        {% if status == "ativos" %}selected{% endif %}
-                    >
+                    <option value="ativos" {% if status == "ativos" %}selected{% endif %}>
                         Ativos
                     </option>
 
-                    <option
-                        value="inativos"
-                        {% if status == "inativos" %}selected{% endif %}
-                    >
+                    <option value="inativos" {% if status == "inativos" %}selected{% endif %}>
                         Inativos
                     </option>
 
@@ -78,10 +63,7 @@
 
             <div>
 
-                <button
-                    type="submit"
-                    class="btn-secondary"
-                >
+                <button type="submit" class="btn-secondary">
                     Buscar
                 </button>
 
@@ -147,15 +129,15 @@
 
                             {% if cliente.ativo %}
 
-                                <span class="status-badge status-ativo">
-                                    Ativo
-                                </span>
+                            <span class="status-badge status-ativo">
+                                Ativo
+                            </span>
 
                             {% else %}
 
-                                <span class="status-badge status-desativada">
-                                    Inativo
-                                </span>
+                            <span class="status-badge status-desativada">
+                                Inativo
+                            </span>
 
                             {% endif %}
 
@@ -163,12 +145,34 @@
 
                         <td>
 
-                            <a
-                                href="{% url 'editar_cliente' cliente.id %}"
-                                class="card-action"
-                            >
+
+                            <a href="{% url 'editar_cliente' cliente.id %}" class="card-action">
                                 Editar
                             </a>
+
+                            <form method="post" action="{% url 'alterar_status_cliente' cliente.id %}"
+                                style="display: inline;">
+                                {% csrf_token %}
+
+                                {% if cliente.ativo %}
+                                <input type="hidden" name="acao" value="encerrar">
+
+                                <button type="submit" class="card-action"
+                                    style="border: none; background: none; cursor: pointer;"
+                                    onclick="return confirm('Deseja encerrar o cadastro deste cliente? O histórico será preservado.');">
+                                    Encerrar cadastro
+                                </button>
+                                {% else %}
+                                <input type="hidden" name="acao" value="reativar">
+
+                                <button type="submit" class="card-action"
+                                    style="border: none; background: none; cursor: pointer;"
+                                    onclick="return confirm('Deseja reativar o cadastro deste cliente?');">
+                                    Reativar cadastro
+                                </button>
+                                {% endif %}
+                            </form>
+
 
                         </td>
 
@@ -178,10 +182,7 @@
 
                     <tr>
 
-                        <td
-                            colspan="7"
-                            class="empty-state"
-                        >
+                        <td colspan="7" class="empty-state">
                             Nenhum cliente encontrado.
                         </td>
 

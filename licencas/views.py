@@ -138,13 +138,20 @@ def visualizar_licenca(request, id):
         id=id,
     )
 
+    
+    historico_renovacoes = licenca.historico_renovacoes.select_related(
+        "usuario"
+    ).all()
+
     return render(
         request,
         "licenca_detalhes.html",
         {
             "licenca": licenca,
+            "historico_renovacoes": historico_renovacoes,
         },
     )
+
 
 
 @login_required
@@ -232,6 +239,30 @@ def renovar_licenca(request, id):
             )
             return redirect("visualizar_licenca", id=id)
 
+        if licenca.status == Licenca.Status.SUSPENSA:
+            messages.error(
+                request,
+                "Reative a licença antes de renová-la.",
+            )
+            return redirect("visualizar_licenca", id=id)
+
+        if licenca.status == Licenca.Status.BLOQUEADA:
+            messages.error(
+                request,
+                "Regularize e reative a licença antes de renová-la.",
+            )
+            return redirect("visualizar_licenca", id=id)
+
+        if licenca.status not in (
+            Licenca.Status.ATIVA,
+            Licenca.Status.EXPIRADA,
+        ):
+            messages.error(
+                request,
+                "O status atual da licença não permite renovação.",
+            )
+            return redirect("visualizar_licenca", id=id)
+
         if licenca.periodicidade not in (
             Licenca.Periodicidade.MENSAL,
             Licenca.Periodicidade.ANUAL,
@@ -298,3 +329,64 @@ def renovar_licenca(request, id):
     )
 
     return redirect("visualizar_licenca", id=id)
+
+
+@login_required
+def suspender_licenca(request, id):
+    if request.method != "POST":
+        return redirect("visualizar_licenca", id=id)
+
+    with transaction.atomic():
+        licenca = get_object_or_404(
+            Licenca.objects.select_for_update(),
+            id=id,
+        )
+
+        if licenca.status != Licenca.Status.ATIVA:
+            messages.error(
+                request,
+                "Somente licenças ativas podem ser suspensas.",
+            )
+            return redirect("visualizar_licenca", id=id)
+
+        licenca.status = Licenca.Status.SUSPENSA
+        licenca.save(update_fields=["status", "atualizado_em"])
+
+    messages.success(
+        request,
+        f"Licença {licenca.codigo} suspensa com sucesso.",
+    )
+    return redirect("visualizar_licenca", id=id)
+
+
+@login_required
+def reativar_licenca(request, id):
+    if request.method != "POST":
+        return redirect("visualizar_licenca", id=id)
+
+    with transaction.atomic():
+        licenca = get_object_or_404(
+            Licenca.objects.select_for_update(),
+            id=id,
+        )
+
+        if licenca.status not in (
+            Licenca.Status.SUSPENSA,
+            Licenca.Status.BLOQUEADA,
+        ):
+            messages.error(
+                request,
+                "Somente licenças suspensas ou bloqueadas podem ser reativadas.",
+            )
+            return redirect("visualizar_licenca", id=id)
+
+        licenca.status = Licenca.Status.ATIVA
+        licenca.save(update_fields=["status", "atualizado_em"])
+
+    messages.success(
+        request,
+        f"Licença {licenca.codigo} reativada com sucesso. "
+        "O vencimento foi mantido.",
+    )
+    return redirect("visualizar_licenca", id=id)
+

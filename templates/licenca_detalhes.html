@@ -364,6 +364,7 @@
             opacity: 0;
             transform: translateY(12px) scale(.98);
         }
+
         to {
             opacity: 1;
             transform: translateY(0) scale(1);
@@ -468,7 +469,7 @@
         background: #116b49;
     }
 
-    
+
 
     @media (max-width: 480px) {
         .renovacao-modal-cabecalho {
@@ -498,9 +499,6 @@
     .renovacao-overlay.aberto {
         display: flex;
     }
-
-    
-
 </style>
 
 
@@ -549,22 +547,48 @@
 
             </a>
 
-            {% if licenca.status != "CANCELADA" and licenca.periodicidade and licenca.periodicidade != "" %}
-<form method="post"
-      action="{% url 'renovar_licenca' licenca.id %}"
-      id="formRenovarLicenca"
-      style="display: inline-flex; margin: 0;">
-    {% csrf_token %}
 
-    <button type="button"
-            id="btnRenovarLicenca"
-            class="licenca-detalhes-btn licenca-detalhes-btn-editar"
-            style="cursor: pointer;">
-        Renovar licença
-    </button>
-</form>
-{% endif %}
+            {% if licenca.status == "ATIVA" or licenca.status == "EXPIRADA" %}
+            {% if licenca.periodicidade %}
+            <form method="post" action="{% url 'renovar_licenca' licenca.id %}" id="formRenovarLicenca"
+                style="display: inline-flex; margin: 0;">
+                {% csrf_token %}
+                <button type="button" id="btnRenovarLicenca" class="licenca-detalhes-btn licenca-detalhes-btn-editar"
+                    style="cursor: pointer;">
+                    Renovar licença
+                </button>
+            </form>
+            {% endif %}
+            {% endif %}
+
+
+            {% if licenca.status == "ATIVA" %}
+            <form method="post" action="{% url 'suspender_licenca' licenca.id %}" id="formSuspenderLicenca"
+                style="display: inline-flex; margin: 0;">
+
+                {% csrf_token %}
+
+                <button type="submit" class="licenca-detalhes-btn licenca-detalhes-btn-voltar">
+                    Suspender licença
+                </button>
+
+            </form>
+            {% endif %}
+
+
+            {% if licenca.status == "SUSPENSA" or licenca.status == "BLOQUEADA" %}
             
+            <form method="post" action="{% url 'reativar_licenca' licenca.id %}" id="formReativarLicenca"
+                style="display: inline-flex; margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="licenca-detalhes-btn licenca-detalhes-btn-editar">
+                    Reativar licença
+                </button>
+            </form>
+
+            {% endif %}
+
+
 
 
         </div>
@@ -879,10 +903,91 @@
 
         </div>
 
+
     </div>
 
+    <div class="licenca-detalhes-card" style="margin-top: 20px;">
+
+        <div class="licenca-detalhes-card-header">
+            <div class="licenca-detalhes-card-titulo-area">
+                <div class="licenca-detalhes-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 8v4l3 2"></path>
+                        <circle cx="12" cy="12" r="9"></circle>
+                    </svg>
+                </div>
+
+                <div>
+                    <h2 class="licenca-detalhes-card-titulo">
+                        Histórico de Renovações
+                    </h2>
+                    <p class="licenca-detalhes-card-subtitulo">
+                        Registro dos vencimentos anteriores e novos
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 20px;">
+            {% if historico_renovacoes %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                Data da renovação
+                            </th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                Vencimento anterior
+                            </th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                Novo vencimento
+                            </th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                Usuário
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in historico_renovacoes %}
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                {{ registro.realizado_em|date:"d/m/Y H:i" }}
+                            </td>
+                            <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                {% if registro.vencimento_anterior %}
+                                {{ registro.vencimento_anterior|date:"d/m/Y" }}
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                {{ registro.vencimento_novo|date:"d/m/Y" }}
+                            </td>
+                            <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                                {% if registro.usuario %}
+                                {{ registro.usuario.get_username }}
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="licenca-sem-observacoes">
+                Nenhuma renovação registrada para esta licença.
+            </p>
+            {% endif %}
+        </div>
+
+    </div>
 
     <div class="licenca-metadados">
+
 
         <div class="licenca-metadado">
 
@@ -915,33 +1020,22 @@
 </div>
 
 <!-- Janela de confirmação da renovação -->
-<div class="renovacao-overlay"
-     id="modalRenovacaoLicenca"
-     aria-hidden="true"
-     hidden>
+<div class="renovacao-overlay" id="modalRenovacaoLicenca" aria-hidden="true" hidden>
 
-    <div class="renovacao-modal"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="tituloModalRenovacao">
+    <div class="renovacao-modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalRenovacao">
 
         <div class="renovacao-modal-cabecalho">
 
             <div class="renovacao-modal-icone" aria-hidden="true">
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
                     <path d="M12 8v4l3 2"></path>
                     <circle cx="12" cy="12" r="9"></circle>
                 </svg>
             </div>
 
             <div>
-                <h2 class="renovacao-modal-titulo"
-                    id="tituloModalRenovacao">
+                <h2 class="renovacao-modal-titulo" id="tituloModalRenovacao">
                     Renovar licença
                 </h2>
 
@@ -966,15 +1060,11 @@
 
         <div class="renovacao-modal-acoes">
 
-            <button type="button"
-                    id="btnCancelarRenovacao"
-                    class="renovacao-modal-botao renovacao-modal-cancelar">
+            <button type="button" id="btnCancelarRenovacao" class="renovacao-modal-botao renovacao-modal-cancelar">
                 Cancelar
             </button>
 
-            <button type="button"
-                    id="btnConfirmarRenovacao"
-                    class="renovacao-modal-botao renovacao-modal-confirmar">
+            <button type="button" id="btnConfirmarRenovacao" class="renovacao-modal-botao renovacao-modal-confirmar">
                 Confirmar renovação
             </button>
 
@@ -983,57 +1073,312 @@
     </div>
 </div>
 
+
+<!-- Janela de confirmação da suspensão -->
+<div class="renovacao-overlay" id="modalSuspensaoLicenca"
+     aria-hidden="true" hidden>
+
+    <div class="renovacao-modal" role="dialog" aria-modal="true"
+         aria-labelledby="tituloModalSuspensao">
+
+        <div class="renovacao-modal-cabecalho">
+
+            <div class="renovacao-modal-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 8v4"></path>
+                    <path d="M12 16h.01"></path>
+                    <path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"></path>
+                </svg>
+            </div>
+
+            <div>
+                <h2 class="renovacao-modal-titulo" id="tituloModalSuspensao">
+                    Suspender licença
+                </h2>
+
+                <p class="renovacao-modal-subtitulo">
+                    Confirme se deseja continuar com esta operação.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="renovacao-modal-conteudo">
+            Você está prestes a suspender a licença
+            <strong>{{ licenca.codigo }}</strong>.
+
+            <div class="renovacao-modal-destaque">
+                Enquanto estiver suspensa, a licença ficará indisponível
+                para uso. Deseja continuar?
+            </div>
+        </div>
+
+        <div class="renovacao-modal-acoes">
+
+            <button type="button" id="btnCancelarSuspensao"
+                    class="renovacao-modal-botao renovacao-modal-cancelar">
+                Cancelar
+            </button>
+
+            <button type="button" id="btnConfirmarSuspensao"
+                    class="renovacao-modal-botao renovacao-modal-confirmar">
+                Confirmar suspensão
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Janela de confirmação da reativação -->
+<div class="renovacao-overlay" id="modalReativacaoLicenca"
+     aria-hidden="true" hidden>
+
+    <div class="renovacao-modal" role="dialog" aria-modal="true"
+         aria-labelledby="tituloModalReativacao">
+
+        <div class="renovacao-modal-cabecalho">
+
+            <div class="renovacao-modal-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 7v5h-5"></path>
+                    <path d="M20 12a8 8 0 1 1-2.34-5.66L20 9"></path>
+                </svg>
+            </div>
+
+            <div>
+                <h2 class="renovacao-modal-titulo" id="tituloModalReativacao">
+                    Reativar licença
+                </h2>
+
+                <p class="renovacao-modal-subtitulo">
+                    Confirme se deseja voltar a disponibilizar esta licença.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="renovacao-modal-conteudo">
+            Você está prestes a reativar a licença
+            <strong>{{ licenca.codigo }}</strong>.
+
+            <div class="renovacao-modal-destaque">
+                O vencimento atual será mantido. Deseja continuar?
+            </div>
+        </div>
+
+        <div class="renovacao-modal-acoes">
+
+            <button type="button" id="btnCancelarReativacao"
+                    class="renovacao-modal-botao renovacao-modal-cancelar">
+                Cancelar
+            </button>
+
+            <button type="button" id="btnConfirmarReativacao"
+                    class="renovacao-modal-botao renovacao-modal-confirmar">
+                Confirmar reativação
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
+
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const botaoAbrir = document.getElementById("btnRenovarLicenca");
-    const modal = document.getElementById("modalRenovacaoLicenca");
-    const botaoCancelar = document.getElementById("btnCancelarRenovacao");
-    const botaoConfirmar = document.getElementById("btnConfirmarRenovacao");
-    const formulario = document.getElementById("formRenovarLicenca");
+    document.addEventListener("DOMContentLoaded", function () {
+        const botaoAbrir = document.getElementById("btnRenovarLicenca");
+        const modal = document.getElementById("modalRenovacaoLicenca");
+        const botaoCancelar = document.getElementById("btnCancelarRenovacao");
+        const botaoConfirmar = document.getElementById("btnConfirmarRenovacao");
+        const formulario = document.getElementById("formRenovarLicenca");
 
-    if (!botaoAbrir || !modal || !botaoCancelar ||
-        !botaoConfirmar || !formulario) {
-        console.error(
-            "Renovação: não foi possível localizar todos os elementos do modal."
-        );
-        return;
-    }
-
-    function abrirModal() {
-        modal.hidden = false;
-        modal.classList.add("aberto");
-        modal.setAttribute("aria-hidden", "false");
-        botaoCancelar.focus();
-    }
-
-    function fecharModal() {
-        modal.classList.remove("aberto");
-        modal.hidden = true;
-        modal.setAttribute("aria-hidden", "true");
-        botaoAbrir.focus();
-    }
-
-    botaoAbrir.addEventListener("click", abrirModal);
-    botaoCancelar.addEventListener("click", fecharModal);
-
-    modal.addEventListener("click", function (evento) {
-        if (evento.target === modal) {
-            fecharModal();
+        if (!botaoAbrir || !modal || !botaoCancelar ||
+            !botaoConfirmar || !formulario) {
+            console.error(
+                "Renovação: não foi possível localizar todos os elementos do modal."
+            );
+            return;
         }
-    });
 
-    document.addEventListener("keydown", function (evento) {
-        if (evento.key === "Escape" && !modal.hidden) {
-            fecharModal();
+        function abrirModal() {
+            modal.hidden = false;
+            modal.classList.add("aberto");
+            modal.setAttribute("aria-hidden", "false");
+            botaoCancelar.focus();
         }
-    });
 
-    botaoConfirmar.addEventListener("click", function () {
-        botaoConfirmar.disabled = true;
-        botaoConfirmar.textContent = "Processando...";
-        formulario.requestSubmit();
+        function fecharModal() {
+            modal.classList.remove("aberto");
+            modal.hidden = true;
+            modal.setAttribute("aria-hidden", "true");
+            botaoAbrir.focus();
+        }
+
+        botaoAbrir.addEventListener("click", abrirModal);
+        botaoCancelar.addEventListener("click", fecharModal);
+
+        modal.addEventListener("click", function (evento) {
+            if (evento.target === modal) {
+                fecharModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape" && !modal.hidden) {
+                fecharModal();
+            }
+        });
+
+        botaoConfirmar.addEventListener("click", function () {
+            botaoConfirmar.disabled = true;
+            botaoConfirmar.textContent = "Processando...";
+            formulario.requestSubmit();
+        });
     });
-});
 </script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const formulario = document.getElementById("formSuspenderLicenca");
+        const modal = document.getElementById("modalSuspensaoLicenca");
+        const botaoCancelar = document.getElementById("btnCancelarSuspensao");
+        const botaoConfirmar = document.getElementById("btnConfirmarSuspensao");
+
+        if (!formulario || !modal || !botaoCancelar || !botaoConfirmar) {
+            console.error("Suspensão: não foi possível localizar todos os elementos do modal.");
+            return;
+        }
+
+        const botaoAbrir = formulario.querySelector('button[type="submit"]');
+
+        if (!botaoAbrir) {
+            console.error("Suspensão: botão de abertura não encontrado.");
+            return;
+        }
+
+        function abrirModal() {
+            modal.hidden = false;
+            modal.classList.add("aberto");
+            modal.setAttribute("aria-hidden", "false");
+            botaoCancelar.focus();
+        }
+
+        function fecharModal() {
+            modal.classList.remove("aberto");
+            modal.hidden = true;
+            modal.setAttribute("aria-hidden", "true");
+            botaoAbrir.focus();
+        }
+
+        let confirmacaoSuspensao = false;
+
+        formulario.addEventListener("submit", function (evento) {
+            if (confirmacaoSuspensao) {
+                return;
+            }
+
+            evento.preventDefault();
+            abrirModal();
+        });
+
+        botaoCancelar.addEventListener("click", fecharModal);
+
+        modal.addEventListener("click", function (evento) {
+            if (evento.target === modal) {
+                fecharModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape" && !modal.hidden) {
+                fecharModal();
+            }
+        });
+
+        botaoConfirmar.addEventListener("click", function () {
+            confirmacaoSuspensao = true;
+            botaoConfirmar.disabled = true;
+            botaoConfirmar.textContent = "Processando...";
+            formulario.requestSubmit();
+        });
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const formulario = document.getElementById("formReativarLicenca");
+        const modal = document.getElementById("modalReativacaoLicenca");
+        const botaoCancelar = document.getElementById("btnCancelarReativacao");
+        const botaoConfirmar = document.getElementById("btnConfirmarReativacao");
+
+        if (!formulario || !modal || !botaoCancelar || !botaoConfirmar) {
+            return;
+        }
+
+        const botaoAbrir = formulario.querySelector('button[type="submit"]');
+
+        if (!botaoAbrir) {
+            console.error("Reativação: botão não encontrado.");
+            return;
+        }
+
+        function abrirModal() {
+            modal.hidden = false;
+            modal.classList.add("aberto");
+            modal.setAttribute("aria-hidden", "false");
+            botaoCancelar.focus();
+        }
+
+        function fecharModal() {
+            modal.classList.remove("aberto");
+            modal.hidden = true;
+            modal.setAttribute("aria-hidden", "true");
+            botaoAbrir.focus();
+        }
+
+        let confirmacaoReativacao = false;
+
+        formulario.addEventListener("submit", function (evento) {
+            if (confirmacaoReativacao) {
+                return;
+            }
+
+            evento.preventDefault();
+            abrirModal();
+        });
+
+        botaoCancelar.addEventListener("click", fecharModal);
+
+        modal.addEventListener("click", function (evento) {
+            if (evento.target === modal) {
+                fecharModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape" && !modal.hidden) {
+                fecharModal();
+            }
+        });
+
+        botaoConfirmar.addEventListener("click", function () {
+            confirmacaoReativacao = true;
+            botaoConfirmar.disabled = true;
+            botaoConfirmar.textContent = "Processando...";
+            formulario.requestSubmit();
+        });
+    });
+</script>
+
+
 
 {% endblock %}
