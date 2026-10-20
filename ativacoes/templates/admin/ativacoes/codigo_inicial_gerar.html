@@ -1,0 +1,107 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main">
+
+    <h1>Gerar código inicial de ativação</h1>
+
+    <p>
+        Selecione uma licença existente para gerar um código inicial
+        válido por 24 horas.
+    </p>
+
+    {% if codigo_exibicao %}
+        <div class="messagelist">
+            <div class="success">
+                Código gerado com sucesso. Copie-o agora.
+            </div>
+        </div>
+
+        <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc;">
+            <p><strong>Código inicial:</strong></p>
+
+            <input
+                id="codigo-gerado"
+                type="text"
+                value="{{ codigo_exibicao }}"
+                readonly
+                style="width: 100%; max-width: 650px; padding: 10px;"
+            >
+
+            <p style="margin-top: 12px;">
+                <button
+                    type="button"
+                    class="button"
+                    onclick="copiarCodigo()"
+                >
+                    Copiar código
+                </button>
+            </p>
+
+            <p>
+                <strong>Atenção:</strong>
+                guarde o código agora. O sistema armazena somente seu hash.
+                A validade é de 24 horas.
+            </p>
+        </div>
+
+        <script>
+            function copiarCodigo() {
+                const campo = document.getElementById("codigo-gerado");
+                campo.select();
+                campo.setSelectionRange(0, 99999);
+
+                navigator.clipboard.writeText(campo.value).then(
+                    function () {
+                        alert("Código copiado.");
+                    },
+                    function () {
+                        alert("Não foi possível copiar automaticamente. Copie o texto selecionado.");
+                    }
+                );
+            }
+        </script>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin: 20px 0;">
+            <label for="licenca_id">
+                <strong>Licença:</strong>
+            </label>
+
+            <select
+                name="licenca_id"
+                id="licenca_id"
+                required
+                style="width: 100%; max-width: 650px; padding: 8px;"
+            >
+                <option value="">Selecione uma licença</option>
+
+                {% for licenca in licencas %}
+                    <option value="{{ licenca.pk }}">
+                        {{ licenca.codigo }} — {{ licenca.cliente }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="submit-row">
+            <input
+                type="submit"
+                value="Gerar código inicial"
+                class="default"
+            >
+            <a
+                href="{% url 'admin:ativacoes_codigoativacaoinicial_changelist' %}"
+                class="button"
+            >
+                Voltar
+            </a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

@@ -254,9 +254,15 @@
                 Gerencie as instalações e os computadores autorizados por licença.
             </p>
         </div>
-        <a href="{% url 'nova_ativacao' %}" class="btn-primary-custom">
-            <span>＋</span> Nova Ativação
-        </a>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'gerar_codigo_inicial' %}" class="btn-primary-custom">
+                <span>🔑</span> Códigos iniciais
+            </a>
+
+            <a href="{% url 'nova_ativacao' %}" class="btn-primary-custom">
+                <span>＋</span> Nova Ativação
+            </a>
+        </div>
     </div>
 
     {% if messages %}

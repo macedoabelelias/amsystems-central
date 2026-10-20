@@ -52,6 +52,9 @@ from ativacoes.views import (
     visualizar_ativacao,
     editar_ativacao,
     excluir_ativacao,
+    gerar_codigo_inicial,
+    api_ativar_instalacao,
+    revogar_codigo_inicial,
 )
 
 from financeiro.views import (
@@ -212,6 +215,23 @@ urlpatterns = [
     path("ativacoes/<int:id>/editar/", editar_ativacao, name="editar_ativacao"),
     path("ativacoes/<int:id>/excluir/", excluir_ativacao, name="excluir_ativacao"),
 
+    path(
+        "ativacoes/codigos-iniciais/",
+        gerar_codigo_inicial,
+        name="gerar_codigo_inicial",
+    ),
+
+    path(
+        "ativacoes/codigos-iniciais/<int:id>/revogar/",
+        revogar_codigo_inicial,
+        name="revogar_codigo_inicial",
+    ),
+
+    path(
+        "api/ativacoes/ativar/",
+        api_ativar_instalacao,
+        name="api_ativar_instalacao",
+    ),
 
     path(
         "financeiro/contas-receber/",
