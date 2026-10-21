@@ -44,6 +44,7 @@ from licencas.views import (
     renovar_licenca,
     suspender_licenca,
     reativar_licenca,
+    
 )
 
 from ativacoes.views import (
@@ -54,6 +55,7 @@ from ativacoes.views import (
     excluir_ativacao,
     gerar_codigo_inicial,
     api_ativar_instalacao,
+    api_consultar_licenca,
     revogar_codigo_inicial,
 )
 
@@ -231,6 +233,12 @@ urlpatterns = [
         "api/ativacoes/ativar/",
         api_ativar_instalacao,
         name="api_ativar_instalacao",
+    ),
+
+    path(
+        "api/licencas/consultar/",
+        api_consultar_licenca,
+        name="api_consultar_licenca",
     ),
 
     path(

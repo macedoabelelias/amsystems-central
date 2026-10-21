@@ -497,3 +497,76 @@ def revogar_codigo_inicial(request, id):
     return redirect("gerar_codigo_inicial")
 
 
+@csrf_exempt
+@require_POST
+def api_consultar_licenca(request):
+    import json
+
+    try:
+        dados = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"sucesso": False, "erro": "JSON inválido."},
+            status=400,
+        )
+
+    installation_id = dados.get("installation_id", "")
+
+    if not isinstance(installation_id, str):
+        return JsonResponse(
+            {"sucesso": False, "erro": "Identificador inválido."},
+            status=400,
+        )
+
+    try:
+        installation_uuid = uuid.UUID(installation_id.strip())
+    except (ValueError, TypeError, AttributeError):
+        return JsonResponse(
+            {"sucesso": False, "erro": "UUID inválido."},
+            status=400,
+        )
+
+    ativacao = (
+        Ativacao.objects
+        .select_related("licenca")
+        .filter(installation_id=installation_uuid)
+        .first()
+    )
+
+    if not ativacao:
+        return JsonResponse(
+            {"sucesso": False, "erro": "Instalação não encontrada."},
+            status=404,
+        )
+
+    licenca = ativacao.licenca
+    hoje = timezone.localdate()
+
+    licenca_valida = (
+        licenca.status in (
+            Licenca.Status.ATIVA,
+            Licenca.Status.EM_TESTE,
+        )
+        and licenca.data_inicio <= hoje
+        and (licenca.data_fim is None or licenca.data_fim >= hoje)
+    )
+
+    return JsonResponse({
+        "sucesso": True,
+        "installation_id": str(ativacao.installation_id),
+        "codigo_ativacao": ativacao.codigo_ativacao,
+        "status_ativacao": ativacao.status,
+        "status_licenca": licenca.status,
+        "licenca": licenca.codigo,
+        "data_inicio": (
+            licenca.data_inicio.isoformat()
+            if licenca.data_inicio else None
+        ),
+        "data_fim": (
+            licenca.data_fim.isoformat()
+            if licenca.data_fim else None
+        ),
+        "licenca_valida": licenca_valida,
+    })
+
+
