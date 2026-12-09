@@ -1,11 +1,31 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar | AM Systems</title>
+
+    <title>Entrar | AM Systems - Central de Licenças</title>
+
+    <!-- Ícone da aba do navegador -->
+    <link
+        rel="icon"
+        type="image/png"
+        href="{% static 'img/am-systems-favicon.png' %}"
+    >
+
+    <link
+        rel="shortcut icon"
+        href="{% static 'img/am-systems-favicon.ico' %}"
+    >
+
+    <meta name="theme-color" content="#08264D">
+
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -14,132 +34,266 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #edf4f1, #dce9e3);
-            color: #24352f;
+            font-family: Arial, Helvetica, sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at top left,
+                    #e6f4ff 0%,
+                    transparent 45%
+                ),
+                linear-gradient(
+                    135deg,
+                    #edf3fa,
+                    #dce8f4
+                );
+
+            color: #24364b;
         }
 
         .login-card {
             width: 100%;
-            max-width: 400px;
-            padding: 36px;
-            background: #fff;
-            border-radius: 16px;
-            box-shadow: 0 12px 40px rgba(25, 55, 43, .12);
-        }
+            max-width: 420px;
+            padding: 38px 36px;
 
+            background: #ffffff;
+            border-radius: 18px;
+
+            box-shadow:
+                0 15px 45px rgba(8, 38, 77, 0.13),
+                0 2px 8px rgba(8, 38, 77, 0.05);
+
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
 
         .logo-login {
             display: block;
             width: 100%;
-            max-width: 400px;
+            max-width: 100%;
             height: auto;
-            margin: 0 auto 20px;
-            border-radius: 8px;
+            margin: 0 auto 22px;
+            object-fit: contain;
         }
 
-
         h1 {
-            margin: 0 0 8px;
+            margin: 0 0 9px;
             text-align: center;
-            color: #205744;
-            font-size: 27px;
+            color: #08264D;
+            font-size: 25px;
+            font-weight: 700;
         }
 
         .subtitle {
             margin: 0 0 28px;
             text-align: center;
-            color: #68756f;
+            color: #718096;
             font-size: 14px;
+            line-height: 1.5;
         }
 
         label {
             display: block;
-            margin: 16px 0 7px;
+            margin: 17px 0 8px;
+            color: #263b55;
             font-size: 14px;
-            font-weight: bold;
+            font-weight: 600;
         }
 
         input {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ccd8d1;
-            border-radius: 8px;
+            padding: 13px 14px;
+
+            border: 1px solid #d4dfeb;
+            border-radius: 9px;
+
+            background: #fbfdff;
+            color: #24364b;
+
             font-size: 15px;
+            outline: none;
+
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #159bd7;
+            box-shadow: 0 0 0 3px rgba(21, 155, 215, 0.12);
+            background: #ffffff;
         }
 
         button {
             width: 100%;
-            margin-top: 24px;
-            padding: 13px;
-            border: 0;
-            border-radius: 8px;
-            background: #205744;
-            color: white;
+            margin-top: 26px;
+            padding: 14px;
+
+            border: none;
+            border-radius: 9px;
+
+            background: linear-gradient(
+                135deg,
+                #08264D,
+                #124b80
+            );
+
+            color: #ffffff;
             font-size: 15px;
-            font-weight: bold;
+            font-weight: 700;
+
             cursor: pointer;
+
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
         }
 
-        button:hover { background: #174333; }
+        button:hover {
+            background: linear-gradient(
+                135deg,
+                #0b3769,
+                #087fb8
+            );
+
+            box-shadow: 0 5px 14px rgba(8, 38, 77, 0.20);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
 
         .error {
-            margin-top: 16px;
+            margin: 15px 0;
+            padding: 12px;
+
+            border: 1px solid #f2c5c5;
+            border-radius: 8px;
+
+            background: #fff1f1;
             color: #a52b2b;
+
             font-size: 14px;
+            text-align: center;
+        }
+
+        .forgot-password {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .forgot-password a {
+            color: #087fb8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .forgot-password a:hover {
+            color: #08264D;
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 27px;
+            padding-top: 17px;
+
+            border-top: 1px solid #edf1f5;
+
+            color: #9aa8b8;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .login-card {
+                padding: 30px 24px;
+            }
+
+            .logo-login {
+                max-width: 250px;
+            }
         }
     </style>
 </head>
+
 <body>
 
 <main class="login-card">
+
+    <!-- Logotipo oficial AM Systems -->
     <img
-        src="/static/img/AM%20Systems_%20Central%20de%20Licen%C3%A7a.png"
-        alt="AM Systems - Central de Licença"
+        src="{% static 'img/Logo AM Systems_ Central de Licenças.png' %}"
+        alt="AM Systems - Central de Licenças"
         class="logo-login"
     >
 
-        <form method="post">
-            {% csrf_token %}
+    <h1>Bem-vindo!</h1>
 
-            {% if form.errors %}
-                <p class="error">
-                    Usuário ou senha inválidos. Verifique os dados e tente novamente.
-                </p>
-            {% endif %}
+    <p class="subtitle">
+        Acesse sua Central de Licenças
+    </p>
 
-            <input type="hidden" name="next" value="{{ next }}">
+    <form method="post">
+        {% csrf_token %}
 
-            <label for="id_username">Usuário</label>
-            <input
-                type="text"
-                name="username"
-                id="id_username"
-                autocomplete="username"
-                required
-                autofocus
-            >
+        {% if form.errors %}
+            <p class="error">
+                Usuário ou senha inválidos.
+                Verifique os dados e tente novamente.
+            </p>
+        {% endif %}
 
-            <label for="id_password">Senha</label>
-            <input
-                type="password"
-                name="password"
-                id="id_password"
-                autocomplete="current-password"
-                required
-            >
+        <input
+            type="hidden"
+            name="next"
+            value="{{ next }}"
+        >
 
-            <button type="submit">Entrar</button>
-                </form>
+        <label for="id_username">
+            Usuário
+        </label>
 
-        <p style="margin-top: 20px; text-align: center; font-size: 14px;">
-            <a
-                href="{% url 'password_reset' %}"
-                style="color: #205744; text-decoration: none;"
-            >
-                Esqueci minha senha
-            </a>
-        </p>
-    </main>
+        <input
+            type="text"
+            name="username"
+            id="id_username"
+            autocomplete="username"
+            required
+            autofocus
+        >
+
+        <label for="id_password">
+            Senha
+        </label>
+
+        <input
+            type="password"
+            name="password"
+            id="id_password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">
+            Entrar
+        </button>
+
+    </form>
+
+    <div class="forgot-password">
+        <a href="{% url 'password_reset' %}">
+            Esqueci minha senha
+        </a>
+    </div>
+
+    <div class="footer">
+        AM Systems &copy; 2026
+        <br>
+        Central de Licenças
+    </div>
+
+</main>
+
 </body>
 </html>

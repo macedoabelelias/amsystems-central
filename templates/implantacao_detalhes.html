@@ -1,0 +1,1007 @@
+
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}{{ implantacao.codigo }} | AM Systems{% endblock %}
+
+{% block content %}
+
+
+<style>
+.detalhe-implantacao {
+    padding: 28px 30px 40px;
+}
+
+.detalhe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.detalhe-titulo {
+    color: #172b25;
+    font-size: 28px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.detalhe-subtitulo {
+    color: #718078;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.detalhe-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(25, 55, 42, .04);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.detalhe-card-header {
+    padding: 17px 22px;
+    border-bottom: 1px solid #edf1ef;
+    color: #244b39;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.detalhe-card-body {
+    padding: 22px;
+}
+
+.detalhe-label {
+    color: #819087;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 5px;
+}
+
+.detalhe-valor {
+    color: #35483e;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.detalhe-item {
+    margin-bottom: 20px;
+}
+
+.detalhe-badge {
+    display: inline-block;
+    background: #eaf3ee;
+    color: #174b38;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* TABELAS GERAIS */
+
+.detalhe-tabela {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.detalhe-tabela th {
+    background: #f8faf9;
+    color: #52635b;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.detalhe-tabela td {
+    color: #405149;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+/* TABELA DE CONTATOS */
+
+.contatos-tabela {
+    width: 100%;
+    min-width: 900px;
+    table-layout: fixed;
+}
+
+.contatos-tabela th,
+.contatos-tabela td {
+    vertical-align: middle;
+}
+
+/* DATA */
+.contatos-tabela th:nth-child(1),
+.contatos-tabela td:nth-child(1) {
+    width: 175px;
+    padding-left: 16px !important;
+    padding-right: 35px !important;
+    border-right: 1px solid #e3eae6;
+}
+
+/* CANAL */
+.contatos-tabela th:nth-child(2),
+.contatos-tabela td:nth-child(2) {
+    width: 125px;
+    padding-left: 28px !important;
+    padding-right: 18px !important;
+}
+
+.contatos-tabela th:nth-child(3),
+.contatos-tabela td:nth-child(3) {
+    width: 155px;
+}
+
+.contatos-tabela th:nth-child(4),
+.contatos-tabela td:nth-child(4) {
+    width: auto;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.contatos-tabela th:nth-child(5),
+.contatos-tabela td:nth-child(5) {
+    width: 125px;
+}
+
+.contatos-tabela th:nth-child(6),
+.contatos-tabela td:nth-child(6) {
+    width: 100px;
+}
+
+.contatos-tabela th:nth-child(7),
+.contatos-tabela td:nth-child(7) {
+    width: 115px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.contatos-tabela td form {
+    margin: 0;
+}
+
+/* ESTADO VAZIO */
+
+.detalhe-vazio {
+    color: #89958e;
+    font-size: 13px;
+    padding: 22px;
+    text-align: center;
+}
+
+/* OBSERVAÇÕES */
+
+.detalhe-texto {
+    color: #405149;
+    font-size: 13px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* BOTÃO VOLTAR */
+
+.detalhe-voltar {
+    border: 1px solid #d8e5dd;
+    border-radius: 9px;
+    color: #174b38;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.detalhe-voltar:hover {
+    background: #edf5f0;
+    color: #103b2c;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+    .detalhe-implantacao {
+        padding: 20px 12px;
+    }
+
+    .detalhe-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+
+<div class="detalhe-implantacao">
+
+    <div class="detalhe-header">
+        <div>
+            <h1 class="detalhe-titulo">
+                {{ implantacao.codigo }}
+            </h1>
+            <p class="detalhe-subtitulo">
+                Dossiê de implantação da clínica
+            </p>
+        </div>
+
+        <a href="{% url 'implantacoes' %}" class="detalhe-voltar">
+            Voltar para implantações
+        </a>
+    </div>
+
+    
+
+<!-- SITUAÇÃO ATUAL -->
+<div class="detalhe-card">
+    <div class="detalhe-card-body">
+
+        <div class="row align-items-center g-3">
+
+            <div class="col-md-8">
+                <div class="detalhe-label">Etapa atual</div>
+                <div>
+                    <span class="detalhe-badge">
+                        {{ implantacao.get_etapa_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="detalhe-label">Início</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.data_inicio|date:"d/m/Y"|default:"Não iniciado" }}
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="detalhe-label">Conclusão</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.data_conclusao|date:"d/m/Y"|default:"Pendente" }}
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <form method="post"
+              action="{% url 'alterar_etapa_implantacao' implantacao.pk %}">
+            {% csrf_token %}
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+                    <label for="id_etapa" class="form-label">
+                        Alterar etapa
+                    </label>
+
+                    <select name="etapa"
+                            id="id_etapa"
+                            class="form-select"
+                            required>
+
+                        {% for valor, rotulo in etapas %}
+                            <option value="{{ valor }}"
+                                {% if implantacao.etapa == valor %}selected{% endif %}>
+                                {{ rotulo }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="id_descricao" class="form-label">
+                        Observação da alteração
+                    </label>
+
+                    <input type="text"
+                           name="descricao"
+                           id="id_descricao"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="Descreva a mudança (opcional)">
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit"
+                            class="btn btn-success w-100">
+                        Atualizar etapa
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+
+<!-- ================================================== -->
+<!-- RESPONSÁVEL PELA IMPLANTAÇÃO -->
+<!-- ================================================== -->
+
+<div class="detalhe-card">
+
+    <div class="detalhe-card-header">
+        Responsável pela implantação
+    </div>
+
+    <div class="detalhe-card-body">
+
+        {% if request.user.is_superuser %}
+
+            <form method="post"
+                  action="{% url 'atribuir_responsavel_implantacao' implantacao.pk %}">
+
+                {% csrf_token %}
+
+                <div class="row align-items-end g-3">
+
+                    <div class="col-md-8">
+
+                        <label for="{{ form_responsavel.responsavel_implantacao.id_for_label }}"
+                               class="form-label">
+
+                            Selecionar funcionário
+
+                        </label>
+
+                        {{ form_responsavel.responsavel_implantacao }}
+
+                        {% if form_responsavel.responsavel_implantacao.errors %}
+                            <div class="text-danger small mt-2">
+                                {{ form_responsavel.responsavel_implantacao.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-person-check me-1"></i>
+                            Salvar responsável
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        {% else %}
+
+            <div class="detalhe-item mb-0">
+
+                <div class="detalhe-label">
+                    Funcionário atribuído
+                </div>
+
+                <div class="detalhe-valor">
+
+                    {% if implantacao.responsavel_implantacao %}
+
+                        <i class="bi bi-person-circle me-2 text-primary"></i>
+
+                        {{ implantacao.responsavel_implantacao.get_full_name|default:implantacao.responsavel_implantacao.username }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Ainda não foi atribuído um responsável.
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+    
+<!-- CLÍNICA E CONTRATO -->
+
+<div class="detalhe-card">
+    <div class="detalhe-card-header">
+        Clínica e contrato
+    </div>
+
+    <div class="detalhe-card-body">
+        <div class="row">
+
+            <div class="col-md-6 detalhe-item">
+                <div class="detalhe-label">Razão social / Nome</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.cliente.nome_razao_social|default:"-" }}
+                </div>
+            </div>
+
+            <div class="col-md-6 detalhe-item">
+                <div class="detalhe-label">Nome fantasia</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.cliente.nome_fantasia|default:"-" }}
+                </div>
+            </div>
+
+            <div class="col-md-4 detalhe-item">
+                <div class="detalhe-label">CNPJ / CPF</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.cliente.cpf_cnpj|default:"-" }}
+                </div>
+            </div>
+
+            <div class="col-md-4 detalhe-item">
+                <div class="detalhe-label">Contrato</div>
+                <div class="detalhe-valor">
+                    {% if implantacao.contrato %}
+                        {{ implantacao.contrato.numero }}
+                    {% else %}
+                        <span class="text-muted">Pendente de associação</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4 detalhe-item">
+                <div class="detalhe-label">Plano contratado</div>
+                <div class="detalhe-valor">
+                    {% if implantacao.contrato %}
+                        {{ implantacao.contrato.plano }}
+                    {% else %}
+                        <span class="text-muted">Não associado</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-6 detalhe-item">
+                <div class="detalhe-label">E-mail da clínica</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.cliente.email|default:"-" }}
+                </div>
+            </div>
+
+            <div class="col-md-6 detalhe-item">
+                <div class="detalhe-label">Telefone</div>
+                <div class="detalhe-valor">
+                    {{ implantacao.cliente.telefone|default:implantacao.cliente.celular|default:"-" }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    <!-- LICENÇA -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Licença associada
+        </div>
+
+        <div class="detalhe-card-body">
+
+            {% if implantacao.licenca %}
+                <div class="row">
+
+                    <div class="col-md-4 detalhe-item">
+                        <div class="detalhe-label">Código da licença</div>
+                        <div class="detalhe-valor">
+                            {{ implantacao.licenca.codigo }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 detalhe-item">
+                        <div class="detalhe-label">Tipo</div>
+                        <div class="detalhe-valor">
+                            {{ implantacao.licenca.get_tipo_display }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 detalhe-item">
+                        <div class="detalhe-label">Situação</div>
+                        <div class="detalhe-valor">
+                            {{ implantacao.licenca.get_status_display }}
+                        </div>
+                    </div>
+
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">
+                    Nenhuma licença associada a esta implantação.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ADMINISTRADOR -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Administrador da clínica
+        </div>
+
+        <div class="detalhe-card-body">
+            <div class="row">
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">Nome</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.administrador_nome|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">E-mail</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.administrador_email|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">Telefone</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.administrador_telefone|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-12 detalhe-item">
+                    <div class="detalhe-label">Identidade visual</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.get_identidade_visual_display }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- OBSERVAÇÕES -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Observações da implantação
+        </div>
+
+        <div class="detalhe-card-body">
+            <div class="detalhe-texto">
+                {{ implantacao.observacoes|default:"Nenhuma observação cadastrada." }}
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Histórico de etapas
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 detalhe-tabela">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Etapa anterior</th>
+                        <th>Nova etapa</th>
+                        <th>Descrição</th>
+                        <th>Usuário</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for registro in implantacao.historico.all %}
+                        <tr>
+                            <td>{{ registro.criado_em|localtime|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {{ registro.get_etapa_anterior_display|default:"-" }}
+                            </td>
+                            <td>
+                                {{ registro.get_etapa_nova_display|default:"-" }}
+                            </td>
+                            <td>{{ registro.descricao|default:"-" }}</td>
+                            <td>{{ registro.usuario|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="detalhe-vazio">
+                                Nenhum histórico registrado.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    
+
+
+<!-- CONTATOS -->
+
+<div class="detalhe-card">
+    <div class="detalhe-card-header d-flex justify-content-between align-items-center">
+        <span>Contatos com a clínica</span>
+
+        <a href="{% url 'novo_contato_implantacao' implantacao.pk %}"
+           class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Registrar contato
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        
+<div class="table-responsive">
+    <table class="table table-hover mb-0 detalhe-tabela contatos-tabela">
+
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Canal</th>
+                <th>Assunto</th>
+                <th>Descrição</th>
+                <th>Próximo retorno</th>
+                <th>Responsável</th>
+                <th class="text-center">Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for contato in implantacao.contatos.all %}
+                <tr>
+                    <td class="text-nowrap">
+                        {{ contato.realizado_em|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+                        {{ contato.get_canal_display }}
+                    </td>
+
+                    <td>
+                        {{ contato.assunto }}
+                    </td>
+
+                    <td>
+                        {{ contato.descricao }}
+                    </td>
+
+                    <td class="text-nowrap">
+                        {{ contato.proximo_retorno|date:"d/m/Y H:i"|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ contato.usuario|default:"-" }}
+                    </td>
+
+                    <td class="text-center text-nowrap">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalExcluirContato"
+                                data-url="{% url 'excluir_contato_implantacao' implantacao.pk contato.pk %}"
+                                data-assunto="{{ contato.assunto }}">
+                            <i class="bi bi-trash me-1"></i>
+                            Excluir
+                        </button>
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="detalhe-vazio">
+                        Nenhum contato registrado.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+</div>
+
+    </div>    
+</div>
+
+
+<!-- MODAL PREMIUM DE EXCLUSÃO DE CONTATO -->
+
+<div class="modal fade" id="modalExcluirContato" tabindex="-1"
+     aria-labelledby="modalExcluirContatoLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow"
+             style="border-radius: 16px; overflow: hidden;">
+
+            <div class="modal-header border-0 pb-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 48px; height: 48px; background: #FEE4E2;">
+                        <i class="bi bi-trash3-fill"
+                           style="font-size: 21px; color: #B42318;"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="modal-title mb-1"
+                            id="modalExcluirContatoLabel">
+                            Excluir registro de contato?
+                        </h5>
+                        <small class="text-muted">
+                            Confirmação de segurança
+                        </small>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar"></button>
+            </div>
+
+            <div class="modal-body pt-4">
+                <p class="text-muted mb-3">
+                    Você está prestes a excluir o seguinte contato:
+                </p>
+
+                <div class="p-3 rounded-3 border"
+                     style="background: #F8FAFC;">
+                    <small class="text-muted d-block mb-1">
+                        CONTATO SELECIONADO
+                    </small>
+
+                    <strong id="assuntoContatoExcluir"
+                            style="color: #263746;">
+                        Contato selecionado
+                    </strong>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 mt-3">
+                    <i class="bi bi-exclamation-circle-fill text-danger mt-1"></i>
+
+                    <small class="text-muted">
+                        Esta operação é permanente e não poderá ser desfeita.
+                    </small>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pt-0">
+                <button type="button"
+                        class="btn btn-light border"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <form method="post" id="formExcluirContato">
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash3 me-1"></i>
+                        Sim, excluir contato
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ARQUIVOS -->
+
+<div class="detalhe-card">
+    <div class="detalhe-card-header d-flex justify-content-between align-items-center">
+        <span>Arquivos e documentos</span>
+
+        <a href="{% url 'novo_arquivo_implantacao' implantacao.pk %}"
+           class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-upload me-1"></i>
+            Enviar arquivo
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 detalhe-tabela">
+            <thead>
+                <tr>
+                    <th>Data de envio</th>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th>Enviado por</th>
+                    <th>Vínculo</th>
+                    <th>Arquivo</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for arquivo in implantacao.arquivos.all %}
+                    <tr>
+                        <td>
+                            {{ arquivo.enviado_em|localtime|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ arquivo.get_categoria_display }}
+                        </td>
+
+                        <td>
+                            {{ arquivo.descricao|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ arquivo.enviado_por|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if arquivo.reinstalacao %}
+                                Reinstalação #{{ arquivo.reinstalacao.pk }}
+                            {% else %}
+                                Implantação inicial
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if arquivo.arquivo %}
+                                <a href="{% url 'baixar_arquivo_implantacao' implantacao.pk arquivo.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download me-1"></i>
+                                    Baixar
+                                </a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="detalhe-vazio">
+                            Nenhum arquivo cadastrado.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="detalhe-card-body">
+        <small class="text-muted">
+            Os documentos são armazenados em área privada e
+            disponibilizados somente mediante acesso autenticado.
+        </small>
+    </div>
+</div>
+
+
+<!-- REINSTALAÇÕES -->
+
+<div class="detalhe-card">
+    <div class="detalhe-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>
+            Histórico de reinstalações
+        </span>
+
+        <a href="{% url 'nova_reinstalacao' implantacao.pk %}"
+           class="btn btn-sm btn-primary">
+            <i class="bi bi-arrow-repeat me-1"></i>
+            Solicitar reinstalação
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 detalhe-tabela">
+            <thead>
+                <tr>
+                    <th>Solicitação</th>
+                    <th>Status</th>
+                    <th>Motivo</th>
+                    <th>Descrição do problema</th>
+                    <th>Responsável</th>
+                    <th>Conclusão</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                
+{% for reinstalacao in implantacao.reinstalacoes.all %}
+    <tr>
+        <td>
+            <a href="{% url 'acompanhar_reinstalacao' implantacao.pk reinstalacao.pk %}"
+               class="fw-semibold text-decoration-none">
+                #{{ reinstalacao.pk }}
+                <i class="bi bi-box-arrow-up-right small"></i>
+            </a>
+        </td>
+
+        <td>
+            {% if reinstalacao.status == "ABERTA" %}
+                <span class="badge bg-primary">Aberta</span>
+            {% elif reinstalacao.status == "EM_ANDAMENTO" %}
+                <span class="badge bg-warning text-dark">Em andamento</span>
+            {% elif reinstalacao.status == "CONCLUIDA" %}
+                <span class="badge bg-success">Concluída</span>
+            {% elif reinstalacao.status == "CANCELADA" %}
+                <span class="badge bg-secondary">Cancelada</span>
+            {% endif %}
+        </td>
+
+        <td>{{ reinstalacao.motivo }}</td>
+        <td>{{ reinstalacao.descricao_problema }}</td>
+        <td>{{ reinstalacao.responsavel|default:"-" }}</td>
+
+        <td>
+            {{ reinstalacao.data_conclusao|date:"d/m/Y H:i"|default:"Pendente" }}
+        </td>
+    </tr>
+
+{% empty %}
+    <tr>
+        <td colspan="6" class="detalhe-vazio">
+            Nenhuma reinstalação registrada.
+        </td>
+    </tr>
+{% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div class="text-muted small mb-3">
+    Criada em {{ implantacao.criado_em|date:"d/m/Y H:i" }}
+
+    {% if implantacao.criado_por %}
+        por {{ implantacao.criado_por }}
+    {% endif %}
+</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("modalExcluirContato");
+
+    if (!modal) {
+        return;
+    }
+
+    modal.addEventListener("show.bs.modal", function (event) {
+
+        const botao = event.relatedTarget;
+
+        if (!botao) {
+            return;
+        }
+
+        const url = botao.getAttribute("data-url");
+        const assunto = botao.getAttribute("data-assunto");
+
+        document.getElementById("formExcluirContato").action = url;
+
+        document.getElementById("assuntoContatoExcluir").textContent =
+            assunto || "Contato sem assunto";
+    });
+
+});
+</script>
+{% endblock %}
+

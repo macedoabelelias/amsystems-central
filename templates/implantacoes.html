@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Implantações | AM Systems{% endblock %}
+
+{% block content %}
+
+<style>
+    .implantacoes-page {
+        padding: 28px 30px 40px;
+    }
+
+    .implantacoes-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 15px;
+    }
+
+    .implantacoes-title {
+        font-size: 29px;
+        font-weight: 750;
+        color: #172b25;
+        margin: 0;
+    }
+
+    .implantacoes-subtitle {
+        color: #718078;
+        font-size: 14px;
+        margin-top: 6px;
+    }
+
+    .implantacoes-card {
+        background: #fff;
+        border: 1px solid #e8eeeb;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(25, 55, 42, .045);
+        overflow: hidden;
+    }
+
+    .implantacoes-filtros {
+        padding: 20px;
+        border-bottom: 1px solid #edf1ef;
+    }
+
+    .implantacoes-filtros label {
+        display: block;
+        color: #52635b;
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .implantacoes-filtros .form-control,
+    .implantacoes-filtros .form-select {
+        min-height: 42px;
+        border-radius: 9px;
+        border-color: #dfe7e2;
+        font-size: 13px;
+    }
+
+    .implantacoes-tabela th {
+        background: #f8faf9;
+        color: #52635b;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .implantacoes-tabela td {
+        color: #405149;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .implantacoes-tabela tbody tr:hover {
+        background: #f8fbf9;
+    }
+
+    .implantacoes-lista-header,
+    .implantacoes-lista-footer {
+        padding: 17px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .implantacoes-lista-header {
+        border-bottom: 1px solid #edf1ef;
+    }
+
+    .implantacoes-lista-footer {
+        border-top: 1px solid #edf1ef;
+    }
+
+    .implantacoes-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: #eaf3ee;
+        color: #174b38;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .btn-nova-implantacao {
+        background: #174b38;
+        border: 0;
+        color: white;
+        border-radius: 9px;
+        padding: 10px 17px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .btn-nova-implantacao:hover {
+        background: #103b2c;
+        color: white;
+    }
+
+    .btn-ver-implantacao {
+        color: #174b38;
+        border: 1px solid #d8e5dd;
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .btn-ver-implantacao:hover {
+        background: #edf5f0;
+        color: #103b2c;
+    }
+
+    @media (max-width: 768px) {
+        .implantacoes-page {
+            padding: 20px 12px;
+        }
+
+        .implantacoes-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="implantacoes-page">
+
+    <div class="implantacoes-header">
+        <div>
+            <h1 class="implantacoes-title">Implantações</h1>
+            <p class="implantacoes-subtitle">
+                Acompanhe a preparação, instalação e entrega dos sistemas.
+            </p>
+        </div>
+
+        <a href="{% url 'nova_implantacao' %}" class="btn-nova-implantacao">
+            + Nova implantação
+        </a>
+    </div>
+
+    <div class="implantacoes-card">
+
+        <form method="get" class="implantacoes-filtros">
+            <div class="row align-items-end g-3">
+
+                <div class="col-md-6">
+                    <label for="busca">Buscar implantação</label>
+                    <input type="text" name="busca" id="busca" class="form-control"
+                        placeholder="Código, contrato ou nome da clínica" value="{{ busca }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="etapa">Etapa</label>
+                    
+                    <select name="etapa" id="etapa" class="form-select">
+                        <option value="">Todas as etapas</option>
+
+                        {% for valor, rotulo in etapas %}
+                            <option value="{{ valor }}"
+                                {% if etapa_selecionada == valor %}selected{% endif %}>
+                                {{ rotulo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-success flex-grow-1">
+                        Filtrar
+                    </button>
+
+                    <a href="{% url 'implantacoes' %}" class="btn btn-light">
+                        Limpar
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+        <div class="implantacoes-lista-header">
+            <strong>Implantações cadastradas</strong>
+            <span class="text-muted small">
+                {{ implantacoes|length }} registro(s)
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 implantacoes-tabela">
+
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Clínica</th>
+                        <th>Contrato</th>
+                        <th>Etapa atual</th>
+                        <th>Identidade visual</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for implantacao in implantacoes %}
+                    <tr>
+                        <td>
+                            <strong>{{ implantacao.codigo }}</strong>
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ implantacao.cliente.nome_razao_social }}
+                            </strong>
+
+                            {% if implantacao.cliente.nome_fantasia %}
+                            <br>
+                            <small class="text-muted">
+                                {{ implantacao.cliente.nome_fantasia }}
+                            </small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if implantacao.contrato %}
+                            {{ implantacao.contrato.numero }}
+                            {% else %}
+                            <span class="text-muted">Pendente</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="implantacoes-badge">
+                                {{ implantacao.get_etapa_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ implantacao.get_identidade_visual_display }}
+                        </td>
+
+                        <td class="text-end">
+                            <a href="{% url 'detalhes_implantacao' implantacao.pk %}" class="btn-ver-implantacao">
+                                Abrir dossiê
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <strong class="text-muted">
+                                Nenhuma implantação encontrada.
+                            </strong>
+                            <p class="text-muted small mb-0 mt-2">
+                                Cadastre uma implantação ou altere os filtros.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="implantacoes-lista-footer">
+            <span class="text-muted small">
+                Gestão de implantações AM Systems
+            </span>
+            <span class="text-muted small">
+                Registros preservados no histórico.
+            </span>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

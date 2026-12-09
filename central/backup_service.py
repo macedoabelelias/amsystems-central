@@ -131,10 +131,25 @@ def _criar_backup_projeto(destino_zip, arquivo_banco):
             for nome in arquivos:
                 caminho = pasta / nome
 
-                if nome in excluir_arquivos:
+                nome_lower = nome.lower()
+                sufixo = caminho.suffix.lower()
+
+                if nome in excluir_arquivos or nome_lower.startswith(".env"):
                     continue
 
-                if caminho.suffix.lower() in {".pyc", ".pyo"}:
+                if sufixo in {
+                    ".pyc", ".pyo", ".key", ".pem",
+                    ".p12", ".pfx", ".jks", ".keystore"
+                }:
+                    continue
+
+                if any(
+                    termo in nome_lower
+                    for termo in (
+                        "credentials", "credential",
+                        "secret", "service-account"
+                    )
+                ):
                     continue
 
                 if nome.startswith("db_backup_"):

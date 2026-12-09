@@ -1,6 +1,29 @@
-﻿from django.contrib import admin
+from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from . import views
+
+from avaliacoes.views import listar_avaliacoes, nova_avaliacao
+
+from implantacoes.views import (
+    listar_implantacoes,
+    nova_implantacao,
+    detalhes_implantacao,
+    nova_reinstalacao,
+    acompanhar_reinstalacao,
+    alterar_etapa_implantacao,
+    novo_contato_implantacao,
+    excluir_contato_implantacao,
+    novo_arquivo_implantacao,
+    baixar_arquivo_implantacao,
+    dados_cliente_implantacao,
+    atribuir_responsavel_implantacao,
+)
+
+from implantacoes.acesso_views import (
+    gerenciar_funcionarios_implantacao,
+    alterar_acesso_funcionario_implantacao,
+)
 
 from .views import (
     administracao,
@@ -41,15 +64,18 @@ from licencas.views import (
     visualizar_licenca,
     editar_licenca,
     excluir_licenca,
+    arquivar_licenca,
+    listar_licencas_arquivadas,
+    restaurar_licenca,
     renovar_licenca,
     suspender_licenca,
-    reativar_licenca,
-    
+    reativar_licenca,    
 )
 
 from ativacoes.views import (
     listar_ativacoes,
     nova_ativacao,
+    buscar_ativacoes_licenca,
     visualizar_ativacao,
     editar_ativacao,
     excluir_ativacao,
@@ -63,6 +89,7 @@ from financeiro.views import (
     listar_contas_receber,
     registrar_pagamento_view,
 )
+
 
 
 urlpatterns = [
@@ -163,6 +190,93 @@ urlpatterns = [
         name="encerrar_contrato",
     ),
 
+        # IMPLANTAÇÕES
+
+    path(
+        "implantacoes/",
+        listar_implantacoes,
+        name="implantacoes",
+    ),
+
+    path(
+        "implantacoes/nova/",
+        nova_implantacao,
+        name="nova_implantacao",
+    ),
+
+    path(
+        "implantacoes/<int:pk>/",
+        detalhes_implantacao,
+        name="detalhes_implantacao",
+    ),
+
+    path(
+    	"implantacoes/<int:pk>/reinstalacao/nova/",
+    	nova_reinstalacao,
+    	name="nova_reinstalacao",
+    ),
+
+    path(
+        "implantacoes/<int:pk>/reinstalacao/<int:reinstalacao_id>/",
+        acompanhar_reinstalacao,
+        name="acompanhar_reinstalacao",
+    ),
+
+    path(
+        "implantacoes/funcionarios/",
+        gerenciar_funcionarios_implantacao,
+        name="gerenciar_funcionarios_implantacao",
+    ),
+
+    path(
+        "implantacoes/funcionarios/<int:pk>/acesso/",
+        alterar_acesso_funcionario_implantacao,
+        name="alterar_acesso_funcionario_implantacao",
+    ),
+
+    path(
+        "implantacoes/cliente/<int:cliente_id>/dados/",
+        dados_cliente_implantacao,
+        name="dados_cliente_implantacao",
+    ),
+
+
+    path(
+        "implantacoes/<int:pk>/arquivos/novo/",
+        novo_arquivo_implantacao,
+        name="novo_arquivo_implantacao",
+    ),
+
+    path(
+        "implantacoes/<int:pk>/arquivos/<int:arquivo_id>/baixar/",
+        baixar_arquivo_implantacao,
+        name="baixar_arquivo_implantacao",
+    ),
+
+    path(
+        "implantacoes/<int:pk>/contato/novo/",
+        novo_contato_implantacao,
+        name="novo_contato_implantacao",
+    ),
+
+    path(
+    	"implantacoes/<int:pk>/contato/<int:contato_id>/excluir/",
+    	excluir_contato_implantacao,
+    	name="excluir_contato_implantacao",
+    ),
+
+    path(
+        "implantacoes/<int:pk>/alterar-etapa/",
+        alterar_etapa_implantacao,
+        name="alterar_etapa_implantacao",
+    ),
+
+    path(
+        "implantacoes/<int:pk>/responsavel/",
+        atribuir_responsavel_implantacao,
+        name="atribuir_responsavel_implantacao",
+    ), 
+
     path(
         "licencas/",
         listar_licencas,
@@ -211,8 +325,33 @@ urlpatterns = [
         name="excluir_licenca",
     ),
 
+    path(
+        "licencas/arquivadas/",
+        listar_licencas_arquivadas,
+        name="licencas_arquivadas",
+    ),
+
+    path(
+        "licencas/<int:id>/restaurar/",
+        restaurar_licenca,
+        name="restaurar_licenca",
+    ),
+
+    path(
+        "licencas/<int:id>/arquivar/",
+        arquivar_licenca,
+        name="arquivar_licenca",
+    ),
+
     path("ativacoes/", listar_ativacoes, name="ativacoes"),
     path("ativacoes/nova/", nova_ativacao, name="nova_ativacao"),
+
+    path(
+        "ativacoes/buscar-computadores/",
+        buscar_ativacoes_licenca,
+        name="buscar_ativacoes_licenca",
+    ),
+
     path("ativacoes/<int:id>/visualizar/", visualizar_ativacao, name="visualizar_ativacao"),
     path("ativacoes/<int:id>/editar/", editar_ativacao, name="editar_ativacao"),
     path("ativacoes/<int:id>/excluir/", excluir_ativacao, name="excluir_ativacao"),
@@ -239,6 +378,18 @@ urlpatterns = [
         "api/licencas/consultar/",
         api_consultar_licenca,
         name="api_consultar_licenca",
+    ),
+
+    path(
+        "avaliacoes/",
+        listar_avaliacoes,
+        name="avaliacoes",
+    ),
+
+    path(
+    	"avaliacoes/nova/",
+    	nova_avaliacao,
+    	name="nova_avaliacao",
     ),
 
     path(
@@ -342,5 +493,11 @@ urlpatterns = [
     path(
         "admin/",
         admin.site.urls,
+    ),
+
+    path(
+        "meu-perfil/",
+        views.meu_perfil,
+        name="meu_perfil",
     ),
 ]

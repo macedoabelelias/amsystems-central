@@ -1,0 +1,11 @@
+Set WshShell = CreateObject("WScript.Shell")
+Set FSO = CreateObject("Scripting.FileSystemObject")
+
+url = "https://central.amsystems.com.br/"
+chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+
+If FSO.FileExists(chrome) Then
+    WshShell.Run """" & chrome & """ " & url, 1, False
+Else
+    WshShell.Run url, 1, False
+End If

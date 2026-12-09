@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} | AM Systems{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ titulo }}</h2>
+            <p class="text-muted mb-0">
+                Cadastre a implantação inicial do contrato.
+            </p>
+        </div>
+
+        <a href="{% url 'implantacoes' %}" class="btn btn-outline-secondary">
+            Voltar
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <h5 class="mb-3">Contrato e licença</h5>
+
+                <div class="mb-3">
+                    <label for="{{ form.contrato.id_for_label }}" class="form-label">
+                        {{ form.contrato.label }}
+                    </label>
+                    {{ form.contrato }}
+                    {% for error in form.contrato.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.licenca.id_for_label }}" class="form-label">
+                        {{ form.licenca.label }}
+                    </label>
+                    {{ form.licenca }}
+                    {% for error in form.licenca.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                    <div class="form-text">
+                        A associação de uma licença comercial é opcional.
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Administrador da clínica</h5>
+
+                <div class="mb-3">
+                    <label for="{{ form.administrador_nome.id_for_label }}" class="form-label">
+                        {{ form.administrador_nome.label }}
+                    </label>
+                    {{ form.administrador_nome }}
+                    {% for error in form.administrador_nome.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.administrador_email.id_for_label }}" class="form-label">
+                            {{ form.administrador_email.label }}
+                        </label>
+                        {{ form.administrador_email }}
+                        {% for error in form.administrador_email.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.administrador_telefone.id_for_label }}" class="form-label">
+                            {{ form.administrador_telefone.label }}
+                        </label>
+                        {{ form.administrador_telefone }}
+                        {% for error in form.administrador_telefone.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Identidade visual</h5>
+
+                <div class="mb-3">
+                    <label for="{{ form.identidade_visual.id_for_label }}" class="form-label">
+                        {{ form.identidade_visual.label }}
+                    </label>
+                    {{ form.identidade_visual }}
+                    {% for error in form.identidade_visual.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                    <label for="{{ form.observacoes.id_for_label }}" class="form-label">
+                        {{ form.observacoes.label }}
+                    </label>
+                    {{ form.observacoes }}
+                    {% for error in form.observacoes.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Etapa inicial:</strong>
+                    Aguardando informações da clínica.
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'implantacoes' %}" class="btn btn-light">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Cadastrar implantação
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

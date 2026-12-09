@@ -1,0 +1,632 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ implantacao.codigo }} | AM Systems{% endblock %}
+
+{% block content %}
+
+<style>
+.detalhe-implantacao {
+    padding: 28px 30px 40px;
+}
+
+.detalhe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.detalhe-titulo {
+    color: #172b25;
+    font-size: 28px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.detalhe-subtitulo {
+    color: #718078;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.detalhe-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(25, 55, 42, .04);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.detalhe-card-header {
+    padding: 17px 22px;
+    border-bottom: 1px solid #edf1ef;
+    color: #244b39;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.detalhe-card-body {
+    padding: 22px;
+}
+
+.detalhe-label {
+    color: #819087;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 5px;
+}
+
+.detalhe-valor {
+    color: #35483e;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.detalhe-item {
+    margin-bottom: 20px;
+}
+
+.detalhe-badge {
+    display: inline-block;
+    background: #eaf3ee;
+    color: #174b38;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.detalhe-tabela th {
+    background: #f8faf9;
+    color: #52635b;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.detalhe-tabela td {
+    color: #405149;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.detalhe-vazio {
+    color: #89958e;
+    font-size: 13px;
+    padding: 22px;
+    text-align: center;
+}
+
+.detalhe-texto {
+    color: #405149;
+    font-size: 13px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.detalhe-voltar {
+    border: 1px solid #d8e5dd;
+    border-radius: 9px;
+    color: #174b38;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.detalhe-voltar:hover {
+    background: #edf5f0;
+    color: #103b2c;
+}
+
+@media (max-width: 768px) {
+    .detalhe-implantacao {
+        padding: 20px 12px;
+    }
+
+    .detalhe-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="detalhe-implantacao">
+
+    <div class="detalhe-header">
+        <div>
+            <h1 class="detalhe-titulo">
+                {{ implantacao.codigo }}
+            </h1>
+            <p class="detalhe-subtitulo">
+                Dossiê de implantação da clínica
+            </p>
+        </div>
+
+        <a href="{% url 'implantacoes' %}" class="detalhe-voltar">
+            Voltar para implantações
+        </a>
+    </div>
+
+    <!-- SITUAÇÃO ATUAL -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-body">
+            <div class="row align-items-center g-3">
+
+                <div class="col-md-8">
+                    <div class="detalhe-label">Etapa atual</div>
+                    <div>
+                        <span class="detalhe-badge">
+                            {{ implantacao.get_etapa_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="detalhe-label">Início</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.data_inicio|date:"d/m/Y"|default:"Não iniciado" }}
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="detalhe-label">Conclusão</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.data_conclusao|date:"d/m/Y"|default:"Pendente" }}
+                    </div>
+                </div>
+
+            </div>
+
+                        <hr class="my-4">
+
+            <form method="post"
+                  action="{% url 'alterar_etapa_implantacao' implantacao.pk %}">
+                {% csrf_token %}
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-5">
+                        <label for="id_etapa" class="form-label">
+                            Alterar etapa
+                        </label>
+
+                        <select name="etapa"
+                                id="id_etapa"
+                                class="form-select"
+                                required>
+                            {% for valor, rotulo in etapas %}
+                                <option value="{{ valor }}"
+                                    {% if valor == implantacao.etapa %}selected{% endif %}>
+                                    {{ rotulo }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="id_descricao" class="form-label">
+                            Observação da alteração
+                        </label>
+
+                        <input type="text"
+                               name="descricao"
+                               id="id_descricao"
+                               class="form-control"
+                               maxlength="500"
+                               placeholder="Descreva a mudança (opcional)">
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">
+                            Atualizar etapa
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- CLÍNICA E CONTRATO -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Clínica e contrato
+        </div>
+
+        <div class="detalhe-card-body">
+            <div class="row">
+
+                <div class="col-md-6 detalhe-item">
+                    <div class="detalhe-label">Razão social / Nome</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.cliente.nome_razao_social|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 detalhe-item">
+                    <div class="detalhe-label">Nome fantasia</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.cliente.nome_fantasia|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">CNPJ / CPF</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.cliente.cpf_cnpj|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">Contrato</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.numero }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">Plano contratado</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.plano }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 detalhe-item">
+                    <div class="detalhe-label">E-mail da clínica</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.cliente.email|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 detalhe-item">
+                    <div class="detalhe-label">Telefone</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.contrato.cliente.telefone|default:"-" }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- LICENÇA -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Licença associada
+        </div>
+
+        <div class="detalhe-card-body">
+
+            {% if implantacao.licenca %}
+                <div class="row">
+
+                    <div class="col-md-4 detalhe-item">
+                        <div class="detalhe-label">Código da licença</div>
+                        <div class="detalhe-valor">
+                            {{ implantacao.licenca.codigo }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 detalhe-item">
+                        <div class="detalhe-label">Tipo</div>
+                        <div class="detalhe-valor">
+                            {{ implantacao.licenca.get_tipo_display }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 detalhe-item">
+                        <div class="detalhe-label">Situação</div>
+                        <div class="detalhe-valor">
+                            {{ implantacao.licenca.get_status_display }}
+                        </div>
+                    </div>
+
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">
+                    Nenhuma licença associada a esta implantação.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ADMINISTRADOR -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Administrador da clínica
+        </div>
+
+        <div class="detalhe-card-body">
+            <div class="row">
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">Nome</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.administrador_nome|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">E-mail</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.administrador_email|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 detalhe-item">
+                    <div class="detalhe-label">Telefone</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.administrador_telefone|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-12 detalhe-item">
+                    <div class="detalhe-label">Identidade visual</div>
+                    <div class="detalhe-valor">
+                        {{ implantacao.get_identidade_visual_display }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- OBSERVAÇÕES -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Observações da implantação
+        </div>
+
+        <div class="detalhe-card-body">
+            <div class="detalhe-texto">
+                {{ implantacao.observacoes|default:"Nenhuma observação cadastrada." }}
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Histórico de etapas
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 detalhe-tabela">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Etapa anterior</th>
+                        <th>Nova etapa</th>
+                        <th>Descrição</th>
+                        <th>Usuário</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for registro in implantacao.historico.all %}
+                        <tr>
+                            <td>{{ registro.criado_em|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {{ registro.get_etapa_anterior_display|default:"-" }}
+                            </td>
+                            <td>
+                                {{ registro.get_etapa_nova_display|default:"-" }}
+                            </td>
+                            <td>{{ registro.descricao|default:"-" }}</td>
+                            <td>{{ registro.usuario|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="detalhe-vazio">
+                                Nenhum histórico registrado.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CONTATOS -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header d-flex justify-content-between align-items-center">
+            <span>Contatos com a clínica</span>
+
+            <a href="{% url 'novo_contato_implantacao' implantacao.pk %}"
+               class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>
+                Registrar contato
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 detalhe-tabela">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Canal</th>
+                        <th>Assunto</th>
+                        <th>Descrição</th>
+                        <th>Próximo retorno</th>
+                        <th>Responsável</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for contato in implantacao.contatos.all %}
+                        <tr>
+                            <td>{{ contato.realizado_em|date:"d/m/Y H:i" }}</td>
+                            <td>{{ contato.get_canal_display }}</td>
+                            <td>{{ contato.assunto }}</td>
+                            <td>{{ contato.descricao }}</td>
+                            <td>
+                                {{ contato.proximo_retorno|date:"d/m/Y H:i"|default:"-" }}
+                            </td>
+                            <td>{{ contato.usuario|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="detalhe-vazio">
+                                Nenhum contato registrado.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+        <!-- ARQUIVOS -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header d-flex justify-content-between align-items-center">
+            <span>Arquivos e documentos</span>
+
+            <a href="{% url 'novo_arquivo_implantacao' implantacao.pk %}"
+            class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-upload me-1"></i>
+                Enviar arquivo
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 detalhe-tabela">
+                <thead>
+                    <tr>
+                        <th>Data de envio</th>
+                        <th>Categoria</th>
+                        <th>Descrição</th>
+                        <th>Enviado por</th>
+                        <th>Vínculo</th>
+                        <th>Arquivo</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for arquivo in implantacao.arquivos.all %}
+                        <tr>
+                            <td>
+                                {{ arquivo.enviado_em|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ arquivo.get_categoria_display }}
+                            </td>
+
+                            <td>
+                                {{ arquivo.descricao|default:"-" }}
+                            </td>
+
+                            <td>
+                                {{ arquivo.enviado_por|default:"-" }}
+                            </td>
+
+                            <td>
+                                {% if arquivo.reinstalacao %}
+                                    Reinstalação #{{ arquivo.reinstalacao.pk }}
+                                {% else %}
+                                    Implantação inicial
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if arquivo.arquivo %}
+                                    <a href="{% url 'baixar_arquivo_implantacao' implantacao.pk arquivo.pk %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-download me-1"></i>
+                                        Baixar
+                                    </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="detalhe-vazio">
+                                Nenhum arquivo cadastrado.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="detalhe-card-body">
+            <small class="text-muted">
+                Os documentos são armazenados em área privada e
+                disponibilizados somente mediante acesso autenticado.
+            </small>
+        </div>
+    </div>
+
+    <!-- REINSTALAÇÕES -->
+
+    <div class="detalhe-card">
+        <div class="detalhe-card-header">
+            Histórico de reinstalações
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 detalhe-tabela">
+                <thead>
+                    <tr>
+                        <th>Solicitação</th>
+                        <th>Status</th>
+                        <th>Motivo</th>
+                        <th>Descrição do problema</th>
+                        <th>Responsável</th>
+                        <th>Conclusão</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reinstalacao in implantacao.reinstalacoes.all %}
+                        <tr>
+                            <td>#{{ reinstalacao.pk }}</td>
+                            <td>{{ reinstalacao.get_status_display }}</td>
+                            <td>{{ reinstalacao.motivo }}</td>
+                            <td>{{ reinstalacao.descricao_problema }}</td>
+                            <td>{{ reinstalacao.responsavel|default:"-" }}</td>
+                            <td>
+                                {{ reinstalacao.data_conclusao|date:"d/m/Y H:i"|default:"Pendente" }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="detalhe-vazio">
+                                Nenhuma reinstalação registrada.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-muted small mb-3">
+        Criada em {{ implantacao.criado_em|date:"d/m/Y H:i" }}
+        {% if implantacao.criado_por %}
+            por {{ implantacao.criado_por }}
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

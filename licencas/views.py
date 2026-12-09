@@ -3,7 +3,7 @@ from calendar import monthrange
 from datetime import date
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -21,7 +21,9 @@ def listar_licencas(request):
         "cliente",
         "plano",
         "contrato",
-    ).all()
+    ).filter(
+        arquivada=False
+    )
 
     busca = request.GET.get(
         "busca",
@@ -47,12 +49,8 @@ def listar_licencas(request):
 
         licencas = licencas.filter(
             Q(codigo__icontains=busca)
-            | Q(
-                cliente__nome_razao_social__icontains=busca
-            )
-            | Q(
-                plano__nome__icontains=busca
-            )
+            | Q(cliente__nome_razao_social__icontains=busca)
+            | Q(plano__nome__icontains=busca)
         )
 
     if tipo:
@@ -93,7 +91,6 @@ def listar_licencas(request):
             ),
         },
     )
-
 
 @login_required
 def nova_licenca(request):
@@ -204,11 +201,39 @@ def excluir_licenca(request, id):
 
     if request.method == "POST":
 
+        possui_vinculos = False
+
+        for relacao in licenca._meta.related_objects:
+
+            modelo_relacionado = relacao.related_model
+            campo_relacionamento = relacao.field.name
+
+            existe_registro = modelo_relacionado._base_manager.filter(
+                **{campo_relacionamento: licenca.pk}
+            ).exists()
+
+            if existe_registro:
+                possui_vinculos = True
+                break
+
+        if possui_vinculos:
+
+            messages.error(
+                request,
+                "Esta licença possui registros vinculados e não pode ser excluída. "
+                "Utilize a opção de arquivamento para preservar todos os dados."
+            )
+
+            return redirect("licencas")
+
         licenca.delete()
 
-        return redirect(
-            "licencas"
+        messages.success(
+            request,
+            "Licença excluída com sucesso."
         )
+
+        return redirect("licencas")
 
     return render(
         request,
@@ -218,8 +243,100 @@ def excluir_licenca(request, id):
         },
     )
 
+@login_required
+def arquivar_licenca(request, id):
+
+    if request.method != "POST":
+        return redirect("licencas")
+
+    licenca = get_object_or_404(
+        Licenca,
+        id=id,
+    )
+
+    if licenca.arquivada:
+        messages.info(
+            request,
+            "Esta licença já está arquivada."
+        )
+        return redirect("licencas")
+
+    licenca.arquivada = True
+    licenca.arquivada_em = timezone.now()
+    licenca.arquivada_por = request.user
+
+    licenca.save(
+        update_fields=[
+            "arquivada",
+            "arquivada_em",
+            "arquivada_por",
+        ]
+    )
+
+    messages.success(
+        request,
+        "Licença arquivada com sucesso. Todos os registros vinculados foram preservados."
+    )
+
+    return redirect("licencas")
 
 @login_required
+def listar_licencas_arquivadas(request):
+
+    licencas = Licenca.objects.select_related(
+        "cliente",
+        "plano",
+        "contrato",
+        "arquivada_por",
+    ).filter(
+        arquivada=True
+    ).order_by(
+        "-arquivada_em",
+        "-criado_em",
+    )
+
+    return render(
+        request,
+        "licencas_arquivadas.html",
+        {
+            "licencas": licencas,
+        }
+    )
+
+@login_required
+def restaurar_licenca(request, id):
+
+    if request.method != "POST":
+        return redirect("licencas_arquivadas")
+
+    licenca = get_object_or_404(
+        Licenca,
+        id=id,
+        arquivada=True,
+    )
+
+    licenca.arquivada = False
+    licenca.arquivada_em = None
+    licenca.arquivada_por = None
+
+    licenca.save(
+        update_fields=[
+            "arquivada",
+            "arquivada_em",
+            "arquivada_por",
+        ]
+    )
+
+    messages.success(
+        request,
+        "Licença restaurada à listagem principal. O status comercial e os dados vinculados foram preservados."
+    )
+
+    return redirect("licencas_arquivadas")
+
+
+@login_required
+@permission_required("licencas.renovar_licenca", raise_exception=True)
 def renovar_licenca(request, id):
 
     if request.method != "POST":
@@ -332,6 +449,7 @@ def renovar_licenca(request, id):
 
 
 @login_required
+@permission_required("licencas.suspender_licenca", raise_exception=True)
 def suspender_licenca(request, id):
     if request.method != "POST":
         return redirect("visualizar_licenca", id=id)
@@ -360,6 +478,7 @@ def suspender_licenca(request, id):
 
 
 @login_required
+@permission_required("licencas.reativar_licenca", raise_exception=True)
 def reativar_licenca(request, id):
     if request.method != "POST":
         return redirect("visualizar_licenca", id=id)

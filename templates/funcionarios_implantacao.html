@@ -1,0 +1,188 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Funcionários autorizados | AM Systems{% endblock %}
+
+{% block content %}
+<style>
+    .func-page { padding: 28px 30px 40px; }
+    .func-header { margin-bottom: 25px; }
+    .func-title { font-size: 29px; font-weight: 750; color: #172b25; margin: 0; }
+    .func-subtitle { color: #718078; font-size: 14px; margin-top: 6px; }
+    .func-card {
+        background: #fff; border: 1px solid #e8eeeb; border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(25,55,42,.045); overflow: hidden;
+        margin-bottom: 22px;
+    }
+    .func-card-header {
+        padding: 18px 22px; border-bottom: 1px solid #edf1ef;
+        font-weight: 700; color: #263b31;
+    }
+    .func-card-body { padding: 22px; }
+    .func-table th {
+        background: #f8faf9; color: #52635b; font-size: 12px;
+        font-weight: 700; white-space: nowrap;
+    }
+    .func-table td { color: #405149; font-size: 13px; vertical-align: middle; }
+    .func-status {
+        display: inline-block; padding: 5px 10px; border-radius: 20px;
+        font-size: 11px; font-weight: 700;
+    }
+    .func-ativo { background: #e5f4eb; color: #237447; }
+    .func-inativo { background: #fcebea; color: #a33b35; }
+    .func-help { color: #718078; font-size: 13px; }
+    .func-form label { font-size: 13px; font-weight: 650; color: #52635b; }
+    .func-form input {
+        width: 100%; min-height: 42px; padding: 8px 11px;
+        border: 1px solid #dfe7e2; border-radius: 9px;
+    }
+    .func-form ul.errorlist { color: #b42318; font-size: 12px; padding-left: 18px; }
+    .func-empty { padding: 25px; text-align: center; color: #718078; }
+    @media(max-width: 768px) {
+        .func-page { padding: 18px 12px 30px; }
+        .func-title { font-size: 24px; }
+    }
+</style>
+
+<div class="func-page">
+    <div class="func-header">
+        <h1 class="func-title">Funcionários autorizados</h1>
+        <div class="func-subtitle">
+            Controle individual de acesso ao módulo Gestão de Implantações.
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="func-card">
+        <div class="func-card-header">Cadastrar funcionário</div>
+        <div class="func-card-body">
+            <p class="func-help">
+                O funcionário terá acesso somente às rotinas autorizadas de Implantações,
+                sem privilégios de administrador da Central.
+            </p>
+
+            <form method="post" class="func-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="col-md-6">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}{{ field.errors }}{% endif %}
+                            {% if field.help_text %}
+                                <div class="func-help mt-1">{{ field.help_text }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success">
+                        Cadastrar e autorizar acesso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="func-card">
+        <div class="func-card-header">Funcionários e autorizações</div>
+        <div class="table-responsive">
+            <table class="table func-table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Funcionário</th>
+                        <th>Usuário</th>
+                        <th>E-mail</th>
+                        <th>Situação</th>
+                        <th>Autorizado por</th>
+                        <th class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acesso in funcionarios %}
+                    <tr>
+                        <td>{{ acesso.usuario.get_full_name|default:acesso.usuario.username }}</td>
+                        <td>{{ acesso.usuario.username }}</td>
+                        <td>{{ acesso.usuario.email|default:"—" }}</td>
+                        <td>
+                            {% if acesso.ativo %}
+                                <span class="func-status func-ativo">ATIVO</span>
+                            {% else %}
+                                <span class="func-status func-inativo">REVOGADO</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ acesso.concedido_por.username }}</td>
+                        <td class="text-end">
+                            <form method="post"
+                                  action="{% url 'alterar_acesso_funcionario_implantacao' acesso.pk %}"
+                                  onsubmit="return confirm('Confirma esta alteração de acesso?');">
+                                {% csrf_token %}
+                                {% if acesso.ativo %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Revogar
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                        Reativar
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="func-empty">
+                            Nenhum funcionário autorizado cadastrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="func-card">
+        <div class="func-card-header">Histórico de autorizações</div>
+        <div class="table-responsive">
+            <table class="table func-table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Data e hora</th>
+                        <th>Funcionário</th>
+                        <th>Operação</th>
+                        <th>Responsável</th>
+                        <th>Observação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in historico %}
+                    <tr>
+                        <td>{{ registro.realizado_em|date:"d/m/Y H:i" }}</td>
+                        <td>{{ registro.usuario.username }}</td>
+                        <td>{{ registro.get_acao_display }}</td>
+                        <td>{{ registro.realizado_por.username }}</td>
+                        <td>{{ registro.observacao|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="func-empty">
+                            Nenhuma operação registrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

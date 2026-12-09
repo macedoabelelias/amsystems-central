@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}Acompanhamento da reinstalação | AM Systems{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Acompanhamento da reinstalação</h2>
+            <p class="text-muted mb-0">
+                Implantação {{ implantacao.codigo }} —
+                {{ implantacao.cliente.nome_razao_social }}
+            </p>
+        </div>
+
+        <a href="{% url 'detalhes_implantacao' implantacao.pk %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Voltar ao dossiê
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <strong>Dados da solicitação #{{ reinstalacao.pk }}</strong>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="text-muted small">Status atual</label>
+                    <div>
+                        {% if reinstalacao.status == "ABERTA" %}
+                            <span class="badge bg-primary">Aberta</span>
+                        {% elif reinstalacao.status == "EM_ANDAMENTO" %}
+                            <span class="badge bg-warning text-dark">Em andamento</span>
+                        {% elif reinstalacao.status == "CONCLUIDA" %}
+                            <span class="badge bg-success">Concluída</span>
+                        {% elif reinstalacao.status == "CANCELADA" %}
+                            <span class="badge bg-secondary">Cancelada</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="text-muted small">Data da solicitação</label>
+                    <div>{{ reinstalacao.data_solicitacao|date:"d/m/Y H:i" }}</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="text-muted small">Responsável</label>
+                    <div>{{ reinstalacao.responsavel|default:"Não informado" }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Motivo</label>
+                    <div>{{ reinstalacao.motivo }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Data de conclusão</label>
+                    <div>
+                        {% if reinstalacao.data_conclusao %}
+                            {{ reinstalacao.data_conclusao|date:"d/m/Y H:i" }}
+                        {% else %}
+                            Não concluída
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="text-muted small">Descrição do problema</label>
+                    <div class="border rounded p-3 bg-light">
+                        {{ reinstalacao.descricao_problema|linebreaksbr }}
+                    </div>
+                </div>
+
+                {% if reinstalacao.providencias_adotadas %}
+                    <div class="col-12">
+                        <label class="text-muted small">Providências adotadas</label>
+                        <div class="border rounded p-3 bg-light">
+                            {{ reinstalacao.providencias_adotadas|linebreaksbr }}
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    {% if somente_leitura %}
+
+        <div class="alert alert-info">
+            <i class="bi bi-lock me-1"></i>
+            Esta reinstalação foi encerrada. O registro permanece disponível
+            para consulta histórica e não pode ser alterado.
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <strong>Atualizar acompanhamento</strong>
+            </div>
+
+            <div class="card-body p-4">
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.status.id_for_label }}"
+                               class="form-label">
+                            {{ form.status.label }}
+                        </label>
+                        {{ form.status }}
+
+                        {% for error in form.status.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.providencias_adotadas.id_for_label }}"
+                               class="form-label">
+                            {{ form.providencias_adotadas.label }}
+                        </label>
+                        {{ form.providencias_adotadas }}
+
+                        {% for error in form.providencias_adotadas.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.responsavel.id_for_label }}"
+                               class="form-label">
+                            {{ form.responsavel.label }}
+                        </label>
+                        {{ form.responsavel }}
+
+                        {% for error in form.responsavel.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="form-text">
+                            Campo opcional.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'detalhes_implantacao' implantacao.pk %}"
+                           class="btn btn-light">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            Salvar acompanhamento
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

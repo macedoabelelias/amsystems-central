@@ -1,0 +1,106 @@
+Set WshShell = CreateObject("WScript.Shell")
+Set FSO = CreateObject("Scripting.FileSystemObject")
+
+pasta = "C:\amsystems-central"
+python = pasta & "\.venv\Scripts\python.exe"
+manage = pasta & "\manage.py"
+url = "http://127.0.0.1:8001/"
+lockPath = WshShell.ExpandEnvironmentStrings("%TEMP%") & "\AMSystemsCentral_start.lock"
+
+WshShell.CurrentDirectory = pasta
+
+If Not FSO.FileExists(python) Or Not FSO.FileExists(manage) Then
+    MsgBox "Python ou manage.py nao encontrado.", vbCritical, "AM Systems"
+    WScript.Quit 1
+End If
+
+Set http = CreateObject("WinHttp.WinHttpRequest.5.1")
+http.SetTimeouts 500, 500, 500, 1000
+
+' Se ja estiver respondendo, nao inicia outro servidor.
+If CentralRespondendo(url) Then
+    AbrirCentral
+    WScript.Quit 0
+End If
+
+' Evita duas inicializacoes simultaneas.
+If FSO.FileExists(lockPath) Then
+    On Error Resume Next
+    idade = DateDiff("s", FSO.GetFile(lockPath).DateLastModified, Now)
+    On Error GoTo 0
+
+    If idade > 300 And Not CentralRespondendo(url) Then
+        On Error Resume Next
+        FSO.DeleteFile lockPath, True
+        On Error GoTo 0
+    Else
+        inicio = Timer
+        Do
+            WScript.Sleep 500
+            If CentralRespondendo(url) Then
+                AbrirCentral
+                WScript.Quit 0
+            End If
+            decorrido = Timer - inicio
+            If decorrido < 0 Then decorrido = decorrido + 86400
+        Loop While decorrido < 35
+
+        MsgBox "A Central ja esta sendo iniciada. Tente novamente em instantes.", vbInformation, "AM Systems"
+        WScript.Quit 0
+    End If
+End If
+
+On Error Resume Next
+Set arquivoLock = FSO.CreateTextFile(lockPath, False)
+codigoErro = Err.Number
+Err.Clear
+On Error GoTo 0
+
+If codigoErro <> 0 Then
+    MsgBox "Nao foi possivel criar o bloqueio de inicializacao.", vbExclamation, "AM Systems"
+    WScript.Quit 1
+End If
+
+arquivoLock.WriteLine CStr(Now)
+arquivoLock.Close
+
+' Escuta na rede local e mantem acesso pelo localhost.
+WshShell.Run """" & python & """ """ & manage & """ runserver 0.0.0.0:8001 --noreload", 0, False
+
+inicio = Timer
+pronto = False
+
+Do
+    If CentralRespondendo(url) Then
+        pronto = True
+        Exit Do
+    End If
+
+    WScript.Sleep 500
+    decorrido = Timer - inicio
+    If decorrido < 0 Then decorrido = decorrido + 86400
+Loop While decorrido < 40
+
+On Error Resume Next
+If FSO.FileExists(lockPath) Then FSO.DeleteFile lockPath, True
+On Error GoTo 0
+
+If pronto Then
+    AbrirCentral
+Else
+    MsgBox "A Central nao respondeu em 40 segundos. Verifique o servidor.", vbExclamation, "AM Systems"
+End If
+
+Sub AbrirCentral()
+    WshShell.Run """C:\Program Files\Google\Chrome\Application\chrome.exe"" " & url, 1, False
+End Sub
+
+Function CentralRespondendo(endereco)
+    On Error Resume Next
+    Err.Clear
+    http.Open "GET", endereco, False
+    http.Send
+    CentralRespondendo = (Err.Number = 0)
+    Err.Clear
+    On Error GoTo 0
+End Function

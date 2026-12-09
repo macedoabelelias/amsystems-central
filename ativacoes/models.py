@@ -10,6 +10,9 @@ from django.db import models, transaction
 from django.utils import timezone
 
 from licencas.models import Licenca
+from django.core.exceptions import ValidationError
+
+
 
 
 
@@ -35,6 +38,13 @@ class Ativacao(models.Model):
     installation_id = models.UUIDField(
         default=uuid.uuid4,
         unique=True,
+        editable=False,
+    )
+
+    credencial_hash = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
         editable=False,
     )
 
@@ -167,3 +177,7 @@ class CodigoAtivacaoInicial(models.Model):
         ordering = ["-criado_em"]
         verbose_name = "Código inicial de ativação"
         verbose_name_plural = "Códigos iniciais de ativação"
+        permissions = [
+            ("gerar_codigo_inicial", "Pode gerar códigos iniciais"),
+            ("revogar_codigo_inicial", "Pode revogar códigos iniciais"),
+        ]

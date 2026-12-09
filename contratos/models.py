@@ -38,6 +38,11 @@ class Contrato(models.Model):
         related_name="contratos"
     )
 
+    quantidade_maquinas = models.PositiveIntegerField(
+        default=1,
+        verbose_name="Quantidade de máquinas contratadas",
+    )
+
     tipo_cobranca = models.CharField(
         max_length=10,
         choices=TipoCobranca.choices
@@ -48,6 +53,39 @@ class Contrato(models.Model):
         decimal_places=2,
         default=0
     )
+
+
+    valor_implantacao_base = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        verbose_name="Valor da Implantação Básica",
+    )
+
+    contratar_criacao_logotipo = models.BooleanField(
+        default=False,
+        verbose_name="Contratação de Criação de Logotipo",
+    )
+
+    valor_criacao_logotipo = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        verbose_name="Valor da Criação de Logotipo",
+    )
+
+    contratar_imagem_login = models.BooleanField(
+        default=False,
+        verbose_name="Contratação de Imagem Personalizada para Login",
+    )
+
+    valor_imagem_login = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        verbose_name="Valor da Imagem Personalizada para Login",
+    )
+
 
     valor_recorrente = models.DecimalField(
         max_digits=10,

@@ -5,7 +5,6 @@
 {% block content %}
 
 <style>
-
     .licencas-page {
         padding: 28px 32px;
     }
@@ -461,6 +460,19 @@
         transform: translateY(-1px);
     }
 
+    .acao-btn.arquivar {
+        background: #fff7e8;
+        border: 1px solid #f2dfb7;
+        color: #b47708;
+    }
+
+    .acao-btn.arquivar:hover {
+        background: #ffefcf;
+        border-color: #e9d29e;
+        color: #946000;
+        transform: translateY(-1px);
+    }
+
     /* =========================================================
        ESTADO VAZIO
     ========================================================= */
@@ -540,15 +552,15 @@
             flex: 1;
         }
     }
-
 </style>
 
 
 <div class="licencas-page">
 
+
     <!-- =====================================================
-         CABEÇALHO
-    ====================================================== -->
+     CABEÇALHO
+====================================================== -->
 
     <div class="licencas-header">
 
@@ -562,38 +574,43 @@
 
         </div>
 
-        <a
-            href="{% url 'nova_licenca' %}"
-            class="btn-nova-licenca"
-        >
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
 
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <a href="{% url 'licencas_arquivadas' %}" class="btn-nova-licenca" style="background: #6c757d;">
 
-                <path
-                    d="M12 5v14M5 12h14"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                />
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 7h18v14H3zM3 7l2-4h14l2 4M10 11h4" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
 
-            </svg>
+                Licenças Arquivadas
 
-            Nova Licença
+            </a>
 
-        </a>
+            <a href="{% url 'nova_licenca' %}" class="btn-nova-licenca">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" />
+
+                </svg>
+
+                Nova Licença
+
+            </a>
+
+        </div>
 
     </div>
+
 
 
     <!-- =====================================================
          FILTROS
     ====================================================== -->
 
-    <form
-        method="get"
-        class="licencas-filtros"
-    >
+    <form method="get" class="licencas-filtros">
 
         <div class="licencas-filtros-grid">
 
@@ -603,14 +620,8 @@
                     Pesquisar
                 </label>
 
-                <input
-                    type="text"
-                    id="id_busca"
-                    name="busca"
-                    value="{{ busca }}"
-                    class="filtro-input"
-                    placeholder="Código, cliente ou plano..."
-                >
+                <input type="text" id="id_busca" name="busca" value="{{ busca }}" class="filtro-input"
+                    placeholder="Código, cliente ou plano...">
 
             </div>
 
@@ -621,11 +632,7 @@
                     Tipo
                 </label>
 
-                <select
-                    id="id_tipo"
-                    name="tipo"
-                    class="filtro-select"
-                >
+                <select id="id_tipo" name="tipo" class="filtro-select">
 
                     <option value="">
                         Todos
@@ -633,12 +640,9 @@
 
                     {% for valor, nome in tipo_choices %}
 
-                        <option
-                            value="{{ valor }}"
-                            {% if tipo == valor %}selected{% endif %}
-                        >
-                            {{ nome }}
-                        </option>
+                    <option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>
+                        {{ nome }}
+                    </option>
 
                     {% endfor %}
 
@@ -653,11 +657,7 @@
                     Status
                 </label>
 
-                <select
-                    id="id_status"
-                    name="status"
-                    class="filtro-select"
-                >
+                <select id="id_status" name="status" class="filtro-select">
 
                     <option value="">
                         Todos
@@ -665,12 +665,9 @@
 
                     {% for valor, nome in status_choices %}
 
-                        <option
-                            value="{{ valor }}"
-                            {% if status == valor %}selected{% endif %}
-                        >
-                            {{ nome }}
-                        </option>
+                    <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>
+                        {{ nome }}
+                    </option>
 
                     {% endfor %}
 
@@ -685,11 +682,7 @@
                     Periodicidade
                 </label>
 
-                <select
-                    id="id_periodicidade"
-                    name="periodicidade"
-                    class="filtro-select"
-                >
+                <select id="id_periodicidade" name="periodicidade" class="filtro-select">
 
                     <option value="">
                         Todas
@@ -697,12 +690,9 @@
 
                     {% for valor, nome in periodicidade_choices %}
 
-                        <option
-                            value="{{ valor }}"
-                            {% if periodicidade == valor %}selected{% endif %}
-                        >
-                            {{ nome }}
-                        </option>
+                    <option value="{{ valor }}" {% if periodicidade == valor %}selected{% endif %}>
+                        {{ nome }}
+                    </option>
 
                     {% endfor %}
 
@@ -713,29 +703,14 @@
 
             <div class="filtro-acoes">
 
-                <button
-                    type="submit"
-                    class="btn-filtrar"
-                >
+                <button type="submit" class="btn-filtrar">
 
                     <svg viewBox="0 0 24 24" aria-hidden="true">
 
-                        <circle
-                            cx="11"
-                            cy="11"
-                            r="6.5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                        />
+                        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
 
-                        <path
-                            d="m16 16 5 5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                        />
+                        <path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" />
 
                     </svg>
 
@@ -743,21 +718,12 @@
 
                 </button>
 
-                <a
-                    href="{% url 'licencas' %}"
-                    class="btn-limpar"
-                >
+                <a href="{% url 'licencas' %}" class="btn-limpar">
 
                     <svg viewBox="0 0 24 24" aria-hidden="true">
 
-                        <path
-                            d="M4 6h16M9 6V4h6v2M7 9v10h10V9"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
+                        <path d="M4 6h16M9 6V4h6v2M7 9v10h10V9" fill="none" stroke="currentColor" stroke-width="1.7"
+                            stroke-linecap="round" stroke-linejoin="round" />
 
                     </svg>
 
@@ -786,24 +752,11 @@
 
                     <svg viewBox="0 0 24 24" aria-hidden="true">
 
-                        <rect
-                            x="4"
-                            y="4"
-                            width="16"
-                            height="16"
-                            rx="2"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                        />
+                        <rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor"
+                            stroke-width="1.7" />
 
-                        <path
-                            d="M8 9h8M8 13h8M8 17h5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                            stroke-linecap="round"
-                        />
+                        <path d="M8 9h8M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.7"
+                            stroke-linecap="round" />
 
                     </svg>
 
@@ -860,326 +813,251 @@
 
                     {% for licenca in licencas %}
 
-                        <tr>
+                    <tr>
 
-                            <td>
+                        <td>
 
-                                <span class="licenca-codigo">
-                                    {{ licenca.codigo }}
-                                </span>
+                            <span class="licenca-codigo">
+                                {{ licenca.codigo }}
+                            </span>
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                <span class="licenca-cliente">
-                                    {{ licenca.cliente.nome_razao_social }}
-                                </span>
+                            <span class="licenca-cliente">
+                                {{ licenca.cliente.nome_razao_social }}
+                            </span>
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                <span class="licenca-plano">
-                                    {{ licenca.plano.nome }}
-                                </span>
+                            <span class="licenca-plano">
+                                {{ licenca.plano.nome }}
+                            </span>
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                {% if licenca.contrato %}
+                            {% if licenca.contrato %}
 
-                                    <span class="licenca-contrato">
-                                        {{ licenca.contrato.numero }}
-                                    </span>
+                            <span class="licenca-contrato">
+                                {{ licenca.contrato.numero }}
+                            </span>
 
-                                {% else %}
+                            {% else %}
 
-                                    <span class="licenca-subtexto">
-                                        Sem contrato
-                                    </span>
+                            <span class="licenca-subtexto">
+                                Sem contrato
+                            </span>
 
-                                {% endif %}
+                            {% endif %}
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                {% if licenca.tipo == "TESTE" %}
+                            {% if licenca.tipo == "TESTE" %}
 
-                                    <span class="licenca-badge badge-teste">
-                                        Teste
-                                    </span>
+                            <span class="licenca-badge badge-teste">
+                                Teste
+                            </span>
 
-                                {% else %}
+                            {% else %}
 
-                                    <span class="licenca-badge badge-comercial">
-                                        Comercial
-                                    </span>
+                            <span class="licenca-badge badge-comercial">
+                                Comercial
+                            </span>
 
-                                {% endif %}
+                            {% endif %}
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                {% if licenca.status == "ATIVA" %}
+                            {% if licenca.status == "ATIVA" %}
 
-                                    <span class="licenca-badge badge-ativa">
-                                        Ativa
-                                    </span>
+                            <span class="licenca-badge badge-ativa">
+                                Ativa
+                            </span>
 
-                                {% elif licenca.status == "EM_TESTE" %}
+                            {% elif licenca.status == "EM_TESTE" %}
 
-                                    <span class="licenca-badge badge-em-teste">
-                                        Em teste
-                                    </span>
+                            <span class="licenca-badge badge-em-teste">
+                                Em teste
+                            </span>
 
-                                {% elif licenca.status == "SUSPENSA" %}
+                            {% elif licenca.status == "SUSPENSA" %}
 
-                                    <span class="licenca-badge badge-suspensa">
-                                        Suspensa
-                                    </span>
+                            <span class="licenca-badge badge-suspensa">
+                                Suspensa
+                            </span>
 
-                                {% elif licenca.status == "EXPIRADA" %}
+                            {% elif licenca.status == "EXPIRADA" %}
 
-                                    <span class="licenca-badge badge-expirada">
-                                        Expirada
-                                    </span>
+                            <span class="licenca-badge badge-expirada">
+                                Expirada
+                            </span>
 
-                                {% elif licenca.status == "CANCELADA" %}
+                            {% elif licenca.status == "CANCELADA" %}
 
-                                    <span class="licenca-badge badge-cancelada">
-                                        Cancelada
-                                    </span>
+                            <span class="licenca-badge badge-cancelada">
+                                Cancelada
+                            </span>
 
-                                {% elif licenca.status == "BLOQUEADA" %}
+                            {% elif licenca.status == "BLOQUEADA" %}
 
-                                    <span class="licenca-badge badge-bloqueada">
-                                        Bloqueada
-                                    </span>
+                            <span class="licenca-badge badge-bloqueada">
+                                Bloqueada
+                            </span>
 
-                                {% endif %}
+                            {% endif %}
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                {% if licenca.periodicidade %}
+                            {% if licenca.periodicidade %}
 
-                                    {{ licenca.get_periodicidade_display }}
+                            {{ licenca.get_periodicidade_display }}
 
-                                {% else %}
+                            {% else %}
 
-                                    <span class="licenca-subtexto">
-                                        —
-                                    </span>
+                            <span class="licenca-subtexto">
+                                —
+                            </span>
 
-                                {% endif %}
+                            {% endif %}
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                <span class="licenca-maquinas">
+                            <span class="licenca-maquinas">
 
-                                    {{ licenca.limite_maquinas }}
+                                {{ licenca.limite_maquinas }}
 
-                                </span>
+                            </span>
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                <span class="licenca-data">
+                            <span class="licenca-data">
 
-                                    {{ licenca.data_inicio|date:"d/m/Y" }}
+                                {{ licenca.data_inicio|date:"d/m/Y" }}
 
-                                </span>
+                            </span>
 
-                            </td>
+                        </td>
 
 
-                            <td>
+                        <td>
 
-                                <div class="licenca-acoes">
 
-                                    <a
-                                        href="{% url 'visualizar_licenca' licenca.id %}"
-                                        class="acao-btn visualizar"
-                                        title="Visualizar"
-                                    >
+                            <div class="licenca-acoes">
 
-                                        <svg
-                                            class="acao-icone"
-                                            viewBox="0 0 24 24"
-                                            aria-hidden="true"
-                                        >
+                                <!-- BOTÃO VISUALIZAR -->
+                                <a href="{% url 'visualizar_licenca' licenca.id %}" class="acao-btn visualizar"
+                                    title="Visualizar">
+                                    <svg class="acao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" />
+                                        <circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor"
+                                            stroke-width="1.8" />
+                                    </svg>
+                                </a>
 
-                                            <path
-                                                d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                            />
+                                <!-- BOTÃO EDITAR -->
+                                <a href="{% url 'editar_licenca' licenca.id %}" class="acao-btn editar" title="Editar">
+                                    <svg class="acao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            d="m5 16.5-.8 3.3 3.3-.8L18.7 7.8a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 16.5Z"
+                                            fill="none" stroke="currentColor" stroke-width="1.8"
+                                            stroke-linejoin="round" />
+                                        <path d="m13.8 5.3 4.9 4.9" fill="none" stroke="currentColor"
+                                            stroke-width="1.8" />
+                                    </svg>
+                                </a>
 
-                                            <circle
-                                                cx="12"
-                                                cy="12"
-                                                r="2.5"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                            />
-
+                                <!-- NOVO BOTÃO ARQUIVAR -->
+                                <form method="POST" action="{% url 'arquivar_licenca' licenca.id %}"
+                                    onsubmit="return confirm('Deseja arquivar esta licença? Os dados vinculados serão preservados.');"
+                                    style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="acao-btn arquivar" title="Arquivar"
+                                        aria-label="Arquivar licença">
+                                        <svg class="acao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M3 7h18v14H3zM3 7l2-4h14l2 4M10 11h4" fill="none"
+                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                                stroke-linejoin="round" />
                                         </svg>
+                                    </button>
+                                </form>
 
-                                    </a>
+                                <!-- BOTÃO EXCLUIR -->
+                                <a href="{% url 'excluir_licenca' licenca.id %}" class="acao-btn excluir"
+                                    title="Excluir">
+                                    <svg class="acao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 7h14" fill="none" stroke="currentColor" stroke-width="1.8"
+                                            stroke-linecap="round" />
+                                        <path d="M9 7V4.5h6V7" fill="none" stroke="currentColor" stroke-width="1.8"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                        <path d="M7 7.5 8 20h8l1-12.5" fill="none" stroke="currentColor"
+                                            stroke-width="1.8" stroke-linejoin="round" />
+                                        <path d="M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor"
+                                            stroke-width="1.8" stroke-linecap="round" />
+                                    </svg>
+                                </a>
 
-
-                                    <a
-                                        href="{% url 'editar_licenca' licenca.id %}"
-                                        class="acao-btn editar"
-                                        title="Editar"
-                                    >
-
-                                        <svg
-                                            class="acao-icone"
-                                            viewBox="0 0 24 24"
-                                            aria-hidden="true"
-                                        >
-
-                                            <path
-                                                d="m5 16.5-.8 3.3 3.3-.8L18.7 7.8a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 16.5Z"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linejoin="round"
-                                            />
-
-                                            <path
-                                                d="m13.8 5.3 4.9 4.9"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                            />
-
-                                        </svg>
-
-                                    </a>
+                            </div>
 
 
-                                    <a
-                                        href="{% url 'excluir_licenca' licenca.id %}"
-                                        class="acao-btn excluir"
-                                        title="Excluir"
-                                    >
+                        </td>
 
-                                        <svg
-                                            class="acao-icone"
-                                            viewBox="0 0 24 24"
-                                            aria-hidden="true"
-                                        >
-
-                                            <path
-                                                d="M5 7h14"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                            />
-
-                                            <path
-                                                d="M9 7V4.5h6V7"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                            />
-
-                                            <path
-                                                d="M7 7.5 8 20h8l1-12.5"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linejoin="round"
-                                            />
-
-                                            <path
-                                                d="M10 11v5.5M14 11v5.5"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                            />
-
-                                        </svg>
-
-                                    </a>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
+                    </tr>
 
                     {% empty %}
 
-                        <tr>
+                    <tr>
 
-                            <td colspan="10">
+                        <td colspan="10">
 
-                                <div class="licencas-vazio">
+                            <div class="licencas-vazio">
 
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        aria-hidden="true"
-                                    >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
 
-                                        <rect
-                                            x="4"
-                                            y="4"
-                                            width="16"
-                                            height="16"
-                                            rx="2"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.5"
-                                        />
+                                    <rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor"
+                                        stroke-width="1.5" />
 
-                                        <path
-                                            d="M8 9h8M8 13h8M8 17h5"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.5"
-                                            stroke-linecap="round"
-                                        />
+                                    <path d="M8 9h8M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        stroke-linecap="round" />
 
-                                    </svg>
+                                </svg>
 
-                                    <strong>
-                                        Nenhuma licença encontrada
-                                    </strong>
+                                <strong>
+                                    Nenhuma licença encontrada
+                                </strong>
 
-                                    <span>
-                                        Tente alterar os filtros ou cadastre uma nova licença.
-                                    </span>
+                                <span>
+                                    Tente alterar os filtros ou cadastre uma nova licença.
+                                </span>
 
-                                </div>
+                            </div>
 
-                            </td>
+                        </td>
 
-                        </tr>
+                    </tr>
 
                     {% endfor %}
 

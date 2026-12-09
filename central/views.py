@@ -9,6 +9,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import get_user_model
 
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from clientes.models import Cliente
 from planos.models import Plano
@@ -18,9 +19,46 @@ from ativacoes.models import Ativacao
 
 from planos.forms import PlanoForm
 
+from implantacoes.models import Implantacao
+from implantacoes.models import PerfilFuncionario
+
+def queryset_implantacoes_usuario(request):
+    queryset = Implantacao.objects.all()
+
+    if not request.user.is_superuser:
+        queryset = queryset.filter(
+            responsavel_implantacao=request.user
+        )
+
+    return queryset
+
+
+def get_implantacao_permitida(request, pk):
+    return get_object_or_404(
+        queryset_implantacoes_usuario(request),
+        pk=pk,
+    )
+
+
 
 @login_required
 def dashboard(request):
+
+    if not request.user.is_superuser:
+        implantacoes = (
+            queryset_implantacoes_usuario(request)
+            .select_related("cliente")
+            .order_by("-criado_em")
+        )
+
+        return render(
+            request,
+            "dashboard_operacional.html",
+            {
+                "implantacoes": implantacoes,
+                "total_implantacoes": implantacoes.count(),
+            },
+        )
 
     hoje = timezone.localdate()
     limite_vencimento = hoje + timedelta(days=30)
@@ -448,5 +486,175 @@ def conta_administrador(request):
         {
             "senha_form": senha_form,
             "email_atual": request.user.email,
+        }
+    )
+
+
+
+@login_required
+def meu_perfil(request):
+    usuario = request.user
+
+    perfil, criado = PerfilFuncionario.objects.get_or_create(
+        usuario=usuario
+    )
+
+    if request.method == "POST":
+
+        # Dados do usuário
+        usuario.first_name = request.POST.get(
+            "first_name", ""
+        ).strip()
+
+        usuario.last_name = request.POST.get(
+            "last_name", ""
+        ).strip()
+
+        usuario.email = request.POST.get(
+            "email", ""
+        ).strip()
+
+        # Dados complementares
+        perfil.cpf = request.POST.get(
+            "cpf", ""
+        ).strip()
+
+        data_nascimento_raw = request.POST.get(
+            "data_nascimento", ""
+        ).strip()
+
+        perfil.cep = request.POST.get(
+            "cep", ""
+        ).strip()
+
+        perfil.endereco = request.POST.get(
+            "endereco", ""
+        ).strip()
+
+        perfil.numero = request.POST.get(
+            "numero", ""
+        ).strip()
+
+        perfil.complemento = request.POST.get(
+            "complemento", ""
+        ).strip()
+
+        perfil.bairro = request.POST.get(
+            "bairro", ""
+        ).strip()
+
+        perfil.cidade = request.POST.get(
+            "cidade", ""
+        ).strip()
+
+        perfil.estado = request.POST.get(
+            "estado", ""
+        ).strip().upper()
+
+        perfil.telefone = request.POST.get(
+            "telefone", ""
+        ).strip()
+
+        perfil.whatsapp = request.POST.get(
+            "whatsapp", ""
+        ).strip()
+
+        # Validar CPF obrigatório
+        if not perfil.cpf:
+            messages.error(
+                request,
+                "O CPF é obrigatório."
+            )
+
+            return render(
+                request,
+                "perfil.html",
+                {
+                    "usuario": usuario,
+                    "perfil": perfil,
+                    "cpf_invalido": True,
+                }
+            )
+
+        
+        def cpf_valido(cpf):
+            cpf = "".join(
+                filter(str.isdigit, cpf or "")
+            )
+
+            if len(cpf) != 11:
+                return False
+
+            if cpf == cpf[0] * 11:
+                return False
+
+            for tamanho in (9, 10):
+                soma = sum(
+                    int(cpf[i]) * (tamanho + 1 - i)
+                    for i in range(tamanho)
+                )
+
+                digito = (soma * 10) % 11
+
+                if digito == 10:
+                    digito = 0
+
+                if digito != int(cpf[tamanho]):
+                    return False
+
+            return True
+
+
+        # Validar e converter data de nascimento
+        if data_nascimento_raw:
+            perfil.data_nascimento = parse_date(
+                data_nascimento_raw
+            )
+
+            if perfil.data_nascimento is None:
+                messages.error(
+                    request,
+                    "Data de nascimento inválida."
+                )
+
+                return render(
+                    request,
+                    "perfil.html",
+                    {
+                        "usuario": usuario,
+                        "perfil": perfil,
+                        "cpf_invalido": False,
+                        "data_nascimento_invalida": True,
+                    }
+                )
+        else:
+            perfil.data_nascimento = None
+
+        # Salvar somente depois das validações
+        usuario.save(
+            update_fields=[
+                "first_name",
+                "last_name",
+                "email",
+            ]
+        )
+
+        perfil.save()
+
+        messages.success(
+            request,
+            "Seus dados foram atualizados com sucesso."
+        )
+
+        return redirect("meu_perfil")
+
+    return render(
+        request,
+        "perfil.html",
+        {
+            "usuario": usuario,
+            "perfil": perfil,
+            "cpf_invalido": False,
+            "data_nascimento_invalida": False,
         }
     )

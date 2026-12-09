@@ -1,0 +1,283 @@
+
+{% extends "base.html" %}
+
+{% block title %}Licenças Arquivadas - Central de Licença{% endblock %}
+
+{% block content %}
+
+<style>
+    .arquivadas-page {
+        padding: 24px;
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    .arquivadas-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .arquivadas-header h2 {
+        margin: 0 0 6px;
+        font-weight: 700;
+        color: var(--bs-heading-color, #243247);
+    }
+
+    .arquivadas-header p {
+        margin: 0;
+        color: var(--bs-secondary-color, #6c757d);
+    }
+
+    .arquivadas-card {
+        background: var(--bs-body-bg, #fff);
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .arquivadas-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .arquivadas-card-header h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .arquivadas-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .arquivadas-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    .arquivadas-table th {
+        padding: 14px 16px;
+        background: var(--bs-tertiary-bg, #f8f9fa);
+        color: var(--bs-secondary-color, #6c757d);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .arquivadas-table td {
+        padding: 15px 16px;
+        border-top: 1px solid var(--bs-border-color, #dee2e6);
+        vertical-align: middle;
+        color: var(--bs-body-color, #343a40);
+    }
+
+    .arquivadas-table tbody tr:hover {
+        background: var(--bs-tertiary-bg, #f8f9fa);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .btn-restaurar {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        border-radius: 7px;
+        padding: 8px 12px;
+        background: #198754;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+    .btn-restaurar:hover {
+        background: #146c43;
+        color: #fff;
+    }
+
+    .btn-voltar {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 8px;
+        color: var(--bs-body-color, #343a40);
+        text-decoration: none;
+        font-weight: 600;
+        background: var(--bs-body-bg, #fff);
+    }
+
+    .btn-voltar:hover {
+        background: var(--bs-tertiary-bg, #f8f9fa);
+    }
+
+    .arquivadas-vazio {
+        text-align: center;
+        padding: 55px 20px;
+        color: var(--bs-secondary-color, #6c757d);
+    }
+
+    .arquivadas-vazio i {
+        font-size: 42px;
+        margin-bottom: 14px;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .arquivadas-page {
+            padding: 14px;
+        }
+
+        .arquivadas-card-header {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="arquivadas-page">
+
+    <div class="arquivadas-header">
+        <div>
+            <h2>Licenças Arquivadas</h2>
+            <p>Consulte e restaure licenças arquivadas na Central.</p>
+        </div>
+
+        <a href="{% url 'licencas' %}" class="btn-voltar">
+            <i class="bi bi-arrow-left"></i>
+            Voltar às Licenças
+        </a>
+    </div>
+
+    <div class="arquivadas-card">
+
+        <div class="arquivadas-card-header">
+            <div>
+                <h5>Histórico de Licenças Arquivadas</h5>
+                <small class="text-muted">
+                    Os dados vinculados às licenças são preservados.
+                </small>
+            </div>
+
+            <span class="badge bg-secondary">
+                {{ licencas|length }} licença(s)
+            </span>
+        </div>
+
+        {% if licencas %}
+
+            <div class="arquivadas-table-wrapper">
+                <table class="arquivadas-table">
+
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Plano</th>
+                            <th>Contrato</th>
+                            <th>Status</th>
+                            <th>Arquivada em</th>
+                            <th>Arquivada por</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for licenca in licencas %}
+                            <tr>
+                                <td>
+                                    <strong>{{ licenca.codigo }}</strong>
+                                </td>
+
+                                <td>
+                                    {{ licenca.cliente }}
+                                </td>
+
+                                <td>
+                                    {{ licenca.plano }}
+                                </td>
+
+                                <td>
+                                    {{ licenca.contrato|default:"—" }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge">
+                                        {{ licenca.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if licenca.arquivada_em %}
+                                        {{ licenca.arquivada_em|date:"d/m/Y H:i" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ licenca.arquivada_por|default:"—" }}
+                                </td>
+
+                                <td>
+                                    <form
+                                        method="POST"
+                                        action="{% url 'restaurar_licenca' licenca.id %}"
+                                        onsubmit="return confirm('Deseja restaurar esta licença para a listagem principal?');"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="btn-restaurar"
+                                        >
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            Restaurar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="arquivadas-vazio">
+                <i class="bi bi-archive"></i>
+                <h5>Nenhuma licença arquivada</h5>
+                <p>As licenças arquivadas aparecerão nesta página.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

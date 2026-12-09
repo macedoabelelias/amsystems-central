@@ -1,0 +1,927 @@
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+
+from .forms import (
+    ImplantacaoForm,
+    ContatoImplantacaoForm,
+    ArquivoImplantacaoForm,
+    ReinstalacaoForm,
+    AcompanhamentoReinstalacaoForm,
+)
+
+
+from django.views.decorators.http import require_POST
+
+from django.core.files.storage import default_storage
+from django.http import FileResponse
+import logging
+
+from .models import (
+    Implantacao,
+    HistoricoImplantacao,
+    ContatoImplantacao,
+    ArquivoImplantacao,
+    Reinstalacao,
+)
+
+from django.http import JsonResponse
+from clientes.models import Cliente
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def dados_cliente_implantacao(request, cliente_id):
+
+    cliente = get_object_or_404(
+        Cliente,
+        pk=cliente_id,
+        ativo=True
+    )
+
+    return JsonResponse({
+        "responsavel": cliente.responsavel or "",
+        "email": cliente.email or "",
+        "telefone": cliente.celular or cliente.telefone or "",
+    })
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def listar_implantacoes(request):
+    implantacoes = (
+        Implantacao.objects
+        .select_related(
+            "cliente",
+            "contrato",
+            "contrato__plano",
+            "licenca",
+        )
+        .all()
+    )
+
+    busca = request.GET.get("busca", "").strip()
+    etapa = request.GET.get("etapa", "").strip()
+
+    if busca:
+        implantacoes = implantacoes.filter(
+            Q(codigo__icontains=busca)
+            | Q(cliente__codigo_cliente__icontains=busca)
+            | Q(cliente__nome_razao_social__icontains=busca)
+            | Q(cliente__nome_fantasia__icontains=busca)
+            | Q(contrato__numero__icontains=busca)
+        )
+
+    etapas_validas = [
+        valor for valor, rotulo in Implantacao.Etapa.choices
+    ]
+
+    if etapa in etapas_validas:
+        implantacoes = implantacoes.filter(etapa=etapa)
+
+    return render(
+        request,
+        "implantacoes.html",
+        {
+            "implantacoes": implantacoes,
+            "busca": busca,
+            "etapa_selecionada": etapa,
+            "etapas": Implantacao.Etapa.choices,
+        },
+    )
+
+
+
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def nova_implantacao(request):
+    if request.method == "POST":
+        form = ImplantacaoForm(request.POST)
+
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    implantacao = form.save(commit=False)
+                    implantacao.criado_por = request.user
+                    implantacao.atualizado_por = request.user
+                    implantacao.full_clean()
+                    implantacao.save()
+
+                    HistoricoImplantacao.objects.create(
+                        implantacao=implantacao,
+                        etapa_anterior="",
+                        etapa_nova=implantacao.etapa,
+                        descricao="ImplantaÃ§Ã£o inicial cadastrada.",
+                        usuario=request.user,
+                    )
+
+                messages.success(
+                    request,
+                    "ImplantaÃ§Ã£o cadastrada com sucesso.",
+                )
+
+                return redirect(
+                    "detalhes_implantacao",
+                    pk=implantacao.pk,
+                )
+
+            except IntegrityError:
+                form.add_error(
+                    "contrato",
+                    "Este contrato jÃ¡ possui uma implantaÃ§Ã£o associada."
+                )
+
+            except ValidationError as erro:
+                if hasattr(erro, "message_dict"):
+                    for campo, erros in erro.message_dict.items():
+                        for mensagem in erros:
+                            form.add_error(campo, mensagem)
+                else:
+                    form.add_error(None, erro)
+
+    else:
+        form = ImplantacaoForm()
+
+    return render(
+        request,
+        "implantacao_form.html",
+        {
+            "form": form,
+            "titulo": "Nova implantaÃ§Ã£o",
+        },
+    )
+
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def detalhes_implantacao(request, pk):
+    implantacao = get_object_or_404(
+        Implantacao.objects
+        .select_related(
+            "cliente",
+            "contrato",
+            "contrato__plano",
+            "licenca",
+            "criado_por",
+            "atualizado_por",
+        )
+        .prefetch_related(
+            "historico__usuario",
+            "contatos__usuario",
+            "arquivos__enviado_por",
+            "reinstalacoes__responsavel",
+        ),
+        pk=pk,
+    )
+
+    return render(
+        request,
+        "implantacao_detalhes.html",
+        {
+            "implantacao": implantacao,
+            "etapas": Implantacao.Etapa.choices,
+        },
+    )
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def novo_contato_implantacao(request, pk):
+    implantacao = get_object_or_404(Implantacao, pk=pk)
+
+    if request.method == "POST":
+        form = ContatoImplantacaoForm(request.POST)
+
+        if form.is_valid():
+            contato = form.save(commit=False)
+            contato.implantacao = implantacao
+            contato.usuario = request.user
+            contato.save()
+
+            messages.success(
+                request,
+                "Contato registrado com sucesso.",
+            )
+
+            return redirect(
+                "detalhes_implantacao",
+                pk=implantacao.pk,
+            )
+
+    else:
+        form = ContatoImplantacaoForm()
+
+    return render(
+        request,
+        "implantacao_contato_form.html",
+        {
+            "form": form,
+            "implantacao": implantacao,
+        },
+    )
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def nova_reinstalacao(request, pk):
+    implantacao = get_object_or_404(
+        Implantacao,
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        form = ReinstalacaoForm(request.POST)
+
+        if form.is_valid():
+            reinstalacao = form.save(commit=False)
+            reinstalacao.implantacao = implantacao
+            reinstalacao.status = Reinstalacao.Status.ABERTA
+
+            try:
+                reinstalacao.full_clean()
+
+                with transaction.atomic():
+                    reinstalacao.save()
+
+                messages.success(
+                    request,
+                    "SolicitaÃ§Ã£o de reinstalaÃ§Ã£o registrada com sucesso.",
+                )
+
+                return redirect(
+                    "detalhes_implantacao",
+                    pk=implantacao.pk,
+                )
+
+            except ValidationError as erro:
+                if hasattr(erro, "message_dict"):
+                    for campo, erros in erro.message_dict.items():
+                        for mensagem in erros:
+                            form.add_error(campo, mensagem)
+                else:
+                    form.add_error(None, erro)
+
+    else:
+        form = ReinstalacaoForm()
+
+    return render(
+        request,
+        "implantacao_reinstalacao_form.html",
+        {
+            "form": form,
+            "implantacao": implantacao,
+        },
+    )
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required(admin_only=True)
+@require_POST
+def excluir_contato_implantacao(request, pk, contato_id):
+    implantacao = get_object_or_404(
+        Implantacao,
+        pk=pk,
+    )
+
+    contato = get_object_or_404(
+        ContatoImplantacao,
+        pk=contato_id,
+        implantacao=implantacao,
+    )
+
+    contato.delete()
+
+    messages.success(
+        request,
+        "Contato excluÃ­do com sucesso.",
+    )
+
+    return redirect(
+        "detalhes_implantacao",
+        pk=implantacao.pk,
+    )
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def novo_arquivo_implantacao(request, pk):
+    implantacao = get_object_or_404(
+        Implantacao,
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        form = ArquivoImplantacaoForm(
+            request.POST,
+            request.FILES,
+            implantacao=implantacao,
+        )
+
+        if form.is_valid():
+            arquivo = form.save(commit=False)
+            arquivo.implantacao = implantacao
+            arquivo.enviado_por = request.user
+
+            try:
+                arquivo.full_clean()
+
+                with transaction.atomic():
+                    arquivo.save()
+
+                messages.success(
+                    request,
+                    "Arquivo enviado com sucesso.",
+                )
+
+                return redirect(
+                    "detalhes_implantacao",
+                    pk=implantacao.pk,
+                )
+
+            except Exception:
+                if (
+                    arquivo.arquivo
+                    and arquivo.arquivo.name
+                    and arquivo.arquivo._committed
+                ):
+                    try:
+                        default_storage.delete(
+                            arquivo.arquivo.name
+                        )
+                    except Exception:
+                        logging.exception(
+                            "Falha ao remover arquivo apÃ³s "
+                            "erro no envio da implantaÃ§Ã£o %s.",
+                            implantacao.pk,
+                        )
+
+                logging.exception(
+                    "Falha ao enviar arquivo da implantaÃ§Ã£o %s.",
+                    implantacao.pk,
+                )
+
+                messages.error(
+                    request,
+                    "NÃ£o foi possÃ­vel armazenar o arquivo. "
+                    "Verifique o arquivo e tente novamente.",
+                )
+
+    else:
+        form = ArquivoImplantacaoForm(
+            implantacao=implantacao,
+        )
+
+    return render(
+        request,
+        "implantacao_arquivo_form.html",
+        {
+            "form": form,
+            "implantacao": implantacao,
+        },
+    )
+
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+@require_POST
+def alterar_etapa_implantacao(request, pk):
+    try:
+        with transaction.atomic():
+            implantacao = get_object_or_404(
+                Implantacao.objects.select_for_update(),
+                pk=pk,
+            )
+
+            nova_etapa = request.POST.get("etapa", "").strip()
+            descricao = request.POST.get("descricao", "").strip()
+
+            etapas_validas = dict(Implantacao.Etapa.choices)
+
+            if (
+                nova_etapa == Implantacao.Etapa.CONCLUIDA
+                and not request.user.is_superuser
+            ):
+                messages.error(
+                    request,
+                    "Somente o Administrador pode concluir uma implantação.",
+                )
+
+            elif nova_etapa not in etapas_validas:
+                messages.error(request, "Etapa invÃ¡lida.")
+
+            elif nova_etapa == implantacao.etapa:
+                messages.warning(
+                    request,
+                    "A implantaÃ§Ã£o jÃ¡ estÃ¡ nesta etapa.",
+                )
+
+            else:
+                etapa_anterior = implantacao.etapa
+
+                implantacao.etapa = nova_etapa
+                implantacao.atualizado_por = request.user
+                implantacao.save()
+
+                HistoricoImplantacao.objects.create(
+                    implantacao=implantacao,
+                    etapa_anterior=etapa_anterior,
+                    etapa_nova=nova_etapa,
+                    descricao=(
+                        descricao
+                        or "Etapa da implantaÃ§Ã£o atualizada."
+                    ),
+                    usuario=request.user,
+                )
+
+                messages.success(
+                    request,
+                    "Etapa da implantaÃ§Ã£o atualizada com sucesso.",
+                )
+
+    except IntegrityError:
+        messages.error(
+            request,
+            "NÃ£o foi possÃ­vel registrar a alteraÃ§Ã£o por um conflito no banco de dados.",
+        )
+
+    return redirect("detalhes_implantacao", pk=pk)
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def baixar_arquivo_implantacao(request, pk, arquivo_id):
+    arquivo = get_object_or_404(
+        ArquivoImplantacao,
+        pk=arquivo_id,
+        implantacao_id=pk,
+    )
+
+    if not arquivo.arquivo:
+        messages.error(request, "Arquivo nÃ£o encontrado.")
+        return redirect("detalhes_implantacao", pk=pk)
+
+    try:
+        arquivo_aberto = default_storage.open(
+            arquivo.arquivo.name,
+            "rb",
+        )
+    except FileNotFoundError:
+        messages.error(request, "O arquivo nÃ£o estÃ¡ disponÃ­vel.")
+        return redirect("detalhes_implantacao", pk=pk)
+
+    nome_arquivo = arquivo.arquivo.name.rsplit("/", 1)[-1]
+
+    return FileResponse(
+        arquivo_aberto,
+        as_attachment=True,
+        filename=nome_arquivo,
+    )
+
+
+from functools import wraps
+from django.http import HttpResponseForbidden
+from .models import AcessoImplantacao
+
+
+def acesso_implantacao_required(admin_only=False):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            usuario = request.user
+
+            if usuario.is_superuser:
+                return view_func(request, *args, **kwargs)
+
+            if admin_only:
+                return HttpResponseForbidden("Operação exclusiva do Administrador.")
+
+            autorizado = AcessoImplantacao.objects.filter(
+                usuario=usuario,
+                ativo=True,
+            ).exists()
+
+            if not autorizado:
+                return HttpResponseForbidden("Acesso não autorizado.")
+
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
+
+@acesso_implantacao_required
+def acompanhar_reinstalacao(request, pk, reinstalacao_id):
+    implantacao = get_object_or_404(
+        Implantacao,
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        try:
+            with transaction.atomic():
+                reinstalacao = get_object_or_404(
+                    Reinstalacao.objects.select_for_update(),
+                    pk=reinstalacao_id,
+                    implantacao=implantacao,
+                )
+
+                status_finais = [
+                    Reinstalacao.Status.CONCLUIDA,
+                    Reinstalacao.Status.CANCELADA,
+                ]
+
+                if reinstalacao.status in status_finais:
+                    messages.warning(
+                        request,
+                        "Esta reinstalaÃ§Ã£o jÃ¡ foi encerrada e nÃ£o pode ser alterada.",
+                    )
+
+                    return render(
+                        request,
+                        "implantacao_reinstalacao_detalhes.html",
+                        {
+                            "implantacao": implantacao,
+                            "reinstalacao": reinstalacao,
+                            "form": None,
+                            "somente_leitura": True,
+                        },
+                    )
+
+                form = AcompanhamentoReinstalacaoForm(
+                    request.POST,
+                    instance=reinstalacao,
+                )
+
+                if form.is_valid():
+                    reinstalacao_atualizada = form.save(commit=False)
+
+                    if (
+                        reinstalacao_atualizada.status
+                        == Reinstalacao.Status.CONCLUIDA
+                    ):
+                        if not reinstalacao.data_conclusao:
+                            reinstalacao_atualizada.data_conclusao = timezone.now()
+
+                    elif (
+                        reinstalacao_atualizada.status
+                        == Reinstalacao.Status.CANCELADA
+                    ):
+                        reinstalacao_atualizada.data_conclusao = None
+
+                    else:
+                        reinstalacao_atualizada.data_conclusao = None
+
+                    reinstalacao_atualizada.full_clean()
+                    reinstalacao_atualizada.save()
+
+                    messages.success(
+                        request,
+                        "Acompanhamento da reinstalaÃ§Ã£o atualizado com sucesso.",
+                    )
+
+                    return redirect(
+                        "acompanhar_reinstalacao",
+                        pk=implantacao.pk,
+                        reinstalacao_id=reinstalacao.pk,
+                    )
+
+        except ValidationError as erro:
+            if hasattr(erro, "message_dict"):
+                for campo, erros in erro.message_dict.items():
+                    for mensagem in erros:
+                        form.add_error(campo, mensagem)
+            else:
+                form.add_error(None, erro)
+
+    else:
+        reinstalacao = get_object_or_404(
+            Reinstalacao,
+            pk=reinstalacao_id,
+            implantacao=implantacao,
+        )
+
+        status_finais = [
+            Reinstalacao.Status.CONCLUIDA,
+            Reinstalacao.Status.CANCELADA,
+        ]
+
+        if reinstalacao.status in status_finais:
+            messages.warning(
+                request,
+                "Esta reinstalaÃ§Ã£o jÃ¡ foi encerrada e nÃ£o pode ser alterada.",
+            )
+
+            return render(
+                request,
+                "implantacao_reinstalacao_detalhes.html",
+                {
+                    "implantacao": implantacao,
+                    "reinstalacao": reinstalacao,
+                    "form": None,
+                    "somente_leitura": True,
+                },
+            )
+
+        form = AcompanhamentoReinstalacaoForm(
+            instance=reinstalacao,
+        )
+
+    return render(
+        request,
+        "implantacao_reinstalacao_detalhes.html",
+        {
+            "implantacao": implantacao,
+            "reinstalacao": reinstalacao,
+            "form": form,
+            "somente_leitura": False,
+        },
+    )
+

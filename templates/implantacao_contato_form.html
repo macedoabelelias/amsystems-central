@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar contato | AM Systems{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Registrar contato</h2>
+            <p class="text-muted mb-0">
+                Registre uma interação com a clínica durante a implantação
+                {{ implantacao.codigo }}.
+            </p>
+        </div>
+
+        <a href="{% url 'detalhes_implantacao' implantacao.pk %}"
+           class="btn btn-outline-secondary">
+            Voltar ao dossiê
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.canal.id_for_label }}" class="form-label">
+                        {{ form.canal.label }}
+                    </label>
+                    {{ form.canal }}
+                    {% for error in form.canal.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.assunto.id_for_label }}" class="form-label">
+                        {{ form.assunto.label }}
+                    </label>
+                    {{ form.assunto }}
+                    {% for error in form.assunto.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.descricao.id_for_label }}" class="form-label">
+                        {{ form.descricao.label }}
+                    </label>
+                    {{ form.descricao }}
+                    {% for error in form.descricao.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.realizado_em.id_for_label }}" class="form-label">
+                            {{ form.realizado_em.label }}
+                        </label>
+                        {{ form.realizado_em }}
+                        {% for error in form.realizado_em.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.proximo_retorno.id_for_label }}" class="form-label">
+                            {{ form.proximo_retorno.label }}
+                        </label>
+                        {{ form.proximo_retorno }}
+                        {% for error in form.proximo_retorno.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">
+                            Campo opcional.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'detalhes_implantacao' implantacao.pk %}"
+                       class="btn btn-light">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Registrar contato
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

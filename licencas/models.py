@@ -1,3 +1,4 @@
+
 from django.conf import settings
 from django.db import models
 
@@ -82,6 +83,27 @@ class Licenca(models.Model):
         blank=True
     )
 
+    # Controle administrativo de arquivamento
+    arquivada = models.BooleanField(
+        default=False,
+        verbose_name="Arquivada"
+    )
+
+    arquivada_em = models.DateTimeField(
+        blank=True,
+        null=True,
+        verbose_name="Arquivada em"
+    )
+
+    arquivada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="licencas_arquivadas",
+        verbose_name="Arquivada por"
+    )
+
     criado_em = models.DateTimeField(
         auto_now_add=True
     )
@@ -109,6 +131,11 @@ class Licenca(models.Model):
         ordering = ["-criado_em"]
         verbose_name = "Licença"
         verbose_name_plural = "Licenças"
+        permissions = [
+            ("renovar_licenca", "Pode renovar licenças"),
+            ("suspender_licenca", "Pode suspender licenças"),
+            ("reativar_licenca", "Pode reativar licenças"),
+        ]
 
 
 class HistoricoRenovacaoLicenca(models.Model):
@@ -131,11 +158,11 @@ class HistoricoRenovacaoLicenca(models.Model):
     )
 
     usuario = models.ForeignKey(
-    	settings.AUTH_USER_MODEL,
-    	on_delete=models.SET_NULL,
-    	blank=True,
-    	null=True,
-    	related_name="renovacoes_licencas"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="renovacoes_licencas"
     )
 
     observacoes = models.TextField(

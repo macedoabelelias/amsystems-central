@@ -287,53 +287,69 @@
 
             <div class="form-body">
 
-                <section class="form-section">
-                    <h2 class="section-title">
-                        <span class="section-number">01</span>
-                        Licença e computador
-                    </h2>
+                
+<section class="form-section">
+    <h2 class="section-title">
+        <span class="section-number">01</span>
+        Licença e computador
+    </h2>
 
-                    <div class="row g-4">
-                        <div class="col-12">
-                            <label class="form-label" for="{{ form.licenca.id_for_label }}">
-                                Licença vinculada <span class="text-danger">*</span>
-                            </label>
-                            {{ form.licenca }}
-                            {% for error in form.licenca.errors %}
-                                <div class="field-error">{{ error }}</div>
-                            {% endfor %}
-                            <div class="field-help">
-                                Selecione a licença que autoriza esta instalação.
-                            </div>
-                        </div>
+    <div class="mb-4" id="computadores-registrados">
+        <label class="form-label" for="computador_registrado">
+            Computadores já registrados nesta licença
+        </label>
 
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.nome_computador.id_for_label }}">
-                                Nome do computador <span class="text-danger">*</span>
-                            </label>
-                            {{ form.nome_computador }}
-                            {% for error in form.nome_computador.errors %}
-                                <div class="field-error">{{ error }}</div>
-                            {% endfor %}
-                            <div class="field-help">
-                                Identificação do computador em que o sistema será utilizado.
-                            </div>
-                        </div>
+        <select class="form-select" id="computador_registrado" disabled>
+            <option value="">Selecione primeiro uma licença</option>
+        </select>
 
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.sistema_operacional.id_for_label }}">
-                                Sistema operacional
-                            </label>
-                            {{ form.sistema_operacional }}
-                            {% for error in form.sistema_operacional.errors %}
-                                <div class="field-error">{{ error }}</div>
-                            {% endfor %}
-                            <div class="field-help">
-                                Ex.: Windows 11 Pro ou Windows 10.
-                            </div>
-                        </div>
-                    </div>
-                </section>
+        <div class="field-help" id="computador-ajuda">
+            Selecione uma licença para localizar os computadores registrados pelo AM Systems.
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <label class="form-label" for="{{ form.licenca.id_for_label }}">
+                Licença vinculada <span class="text-danger">*</span>
+            </label>
+            {{ form.licenca }}
+            {% for error in form.licenca.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+            <div class="field-help">
+                Selecione a licença que autoriza esta instalação.
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.nome_computador.id_for_label }}">
+                Nome do computador <span class="text-danger">*</span>
+            </label>
+            {{ form.nome_computador }}
+            {% for error in form.nome_computador.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+            <div class="field-help">
+                Identificação do computador em que o sistema será utilizado.
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.sistema_operacional.id_for_label }}">
+                Sistema operacional
+            </label>
+            {{ form.sistema_operacional }}
+            {% for error in form.sistema_operacional.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+            <div class="field-help">
+                Ex.: Windows 11 Pro ou Windows 10.
+            </div>
+        </div>
+    </div>
+</section>
+
 
                 <section class="form-section">
                     <h2 class="section-title">
@@ -403,4 +419,73 @@
     </form>
 
 </div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const campoLicenca = document.getElementById("id_licenca");
+    const campoComputador = document.getElementById("computador_registrado");
+    const ajuda = document.getElementById("computador-ajuda");
+
+    if (!campoLicenca || !campoComputador) return;
+
+    campoLicenca.addEventListener("change", async function () {
+        const licencaId = this.value;
+
+        campoComputador.innerHTML =
+            '<option value="">Carregando computadores...</option>';
+        campoComputador.disabled = true;
+
+        if (!licencaId) {
+            campoComputador.innerHTML =
+                '<option value="">Selecione primeiro uma licença</option>';
+            ajuda.textContent =
+                "Selecione uma licença para localizar os computadores registrados pelo AM Systems.";
+            return;
+        }
+
+        try {
+            const resposta = await fetch(
+                `/ativacoes/buscar-computadores/?licenca_id=${encodeURIComponent(licencaId)}`
+            );
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(dados.erro || "Falha na consulta.");
+            }
+
+            campoComputador.innerHTML =
+                '<option value="">Selecione um computador registrado</option>';
+
+            if (dados.computadores.length === 0) {
+                campoComputador.innerHTML =
+                    '<option value="">Nenhum computador registrado</option>';
+                ajuda.textContent =
+                    "Esta licença ainda não possui computadores registrados.";
+                return;
+            }
+
+            dados.computadores.forEach(function (computador) {
+                const opcao = document.createElement("option");
+                opcao.value = computador.id;
+                opcao.textContent =
+                    `${computador.nome_computador} — ${computador.sistema_operacional} (${computador.status})`;
+                campoComputador.appendChild(opcao);
+            });
+
+            campoComputador.disabled = false;
+            ajuda.textContent =
+                `${dados.computadores.length} computador(es) encontrado(s).`;
+
+        } catch (erro) {
+            campoComputador.innerHTML =
+                '<option value="">Erro ao consultar computadores</option>';
+            ajuda.textContent = erro.message;
+        }
+    });
+});
+</script>
 {% endblock %}

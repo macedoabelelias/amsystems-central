@@ -1,0 +1,275 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} | AM Systems{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ titulo }}</h2>
+            <p class="text-muted mb-0">
+                Cadastre a implantação inicial da clínica.
+            </p>
+        </div>
+
+        <a href="{% url 'implantacoes' %}" class="btn btn-outline-secondary">
+            Voltar
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <h5 class="mb-3">Clínica</h5>
+
+                <div class="mb-4">
+                    <label for="{{ form.cliente.id_for_label }}" class="form-label">
+                        {{ form.cliente.label }}
+                    </label>
+                    {{ form.cliente }}
+                    {% for error in form.cliente.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Contrato e licença</h5>
+
+                <div class="mb-3">
+                    <label for="{{ form.contrato.id_for_label }}" class="form-label">
+                        {{ form.contrato.label }}
+                    </label>
+                    {{ form.contrato }}
+                    {% for error in form.contrato.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.licenca.id_for_label }}" class="form-label">
+                        {{ form.licenca.label }}
+                    </label>
+                    {{ form.licenca }}
+                    {% for error in form.licenca.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Administrador da clínica</h5>
+
+                <div class="mb-3">
+                    <label for="{{ form.administrador_nome.id_for_label }}" class="form-label">
+                        {{ form.administrador_nome.label }}
+                    </label>
+                    {{ form.administrador_nome }}
+                    {% for error in form.administrador_nome.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.administrador_email.id_for_label }}" class="form-label">
+                            {{ form.administrador_email.label }}
+                        </label>
+                        {{ form.administrador_email }}
+                        {% for error in form.administrador_email.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.administrador_telefone.id_for_label }}" class="form-label">
+                            {{ form.administrador_telefone.label }}
+                        </label>
+                        {{ form.administrador_telefone }}
+                        {% for error in form.administrador_telefone.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">
+                            Informe o DDD e o número do telefone.
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Identidade visual</h5>
+
+                <div class="mb-3">
+                    <label for="{{ form.identidade_visual.id_for_label }}" class="form-label">
+                        {{ form.identidade_visual.label }}
+                    </label>
+                    {{ form.identidade_visual }}
+                    {% for error in form.identidade_visual.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                    <label for="{{ form.observacoes.id_for_label }}" class="form-label">
+                        {{ form.observacoes.label }}
+                    </label>
+                    {{ form.observacoes }}
+                    {% for error in form.observacoes.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Etapa inicial:</strong>
+                    Aguardando informações da clínica.
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'implantacoes' %}" class="btn btn-light">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Cadastrar implantação
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const telefone = document.getElementById(
+        "{{ form.administrador_telefone.id_for_label }}"
+    );
+
+    const cliente = document.getElementById(
+        "{{ form.cliente.id_for_label }}"
+    );
+
+    const nome = document.getElementById(
+        "{{ form.administrador_nome.id_for_label }}"
+    );
+
+    const email = document.getElementById(
+        "{{ form.administrador_email.id_for_label }}"
+    );
+
+    // Máscara telefônica
+    if (telefone) {
+        telefone.addEventListener("input", function () {
+            let numeros = telefone.value.replace(/\D/g, "").slice(0, 11);
+
+            if (numeros.length > 10) {
+                numeros = numeros.replace(
+                    /^(\d{2})(\d{5})(\d{0,4}).*/,
+                    "($1) $2-$3"
+                );
+            } else if (numeros.length > 6) {
+                numeros = numeros.replace(
+                    /^(\d{2})(\d{4})(\d{0,4}).*/,
+                    "($1) $2-$3"
+                );
+            } else if (numeros.length > 2) {
+                numeros = numeros.replace(
+                    /^(\d{2})(\d{0,5}).*/,
+                    "($1) $2"
+                );
+            } else if (numeros.length > 0) {
+                numeros = "(" + numeros;
+            }
+
+            telefone.value = numeros;
+        });
+    }
+
+    // Preenchimento automático dos dados do administrador
+    if (!cliente || !nome || !email || !telefone) return;
+
+    const urlModelo = "{% url 'dados_cliente_implantacao' 0 %}";
+
+    const ultimosDadosAutomaticos = {
+        nome: null,
+        email: null,
+        telefone: null
+    };
+
+    async function carregarDadosCliente() {
+        const clienteId = cliente.value;
+
+        if (!clienteId) return;
+
+        const url = urlModelo.replace(
+            "/0/dados/",
+            `/${clienteId}/dados/`
+        );
+
+        try {
+            const resposta = await fetch(url, {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível consultar os dados da clínica.");
+            }
+
+            const dados = await resposta.json();
+
+            // Preenche somente campos vazios ou ainda não alterados manualmente
+            if (!nome.value.trim() ||
+                nome.value === ultimosDadosAutomaticos.nome) {
+                nome.value = dados.responsavel || "";
+                ultimosDadosAutomaticos.nome = nome.value;
+            }
+
+            if (!email.value.trim() ||
+                email.value === ultimosDadosAutomaticos.email) {
+                email.value = dados.email || "";
+                ultimosDadosAutomaticos.email = email.value;
+            }
+
+            if (!telefone.value.trim() ||
+                telefone.value === ultimosDadosAutomaticos.telefone) {
+                telefone.value = dados.telefone || "";
+                ultimosDadosAutomaticos.telefone = telefone.value;
+
+                telefone.dispatchEvent(new Event("input", {
+                    bubbles: true
+                }));
+            }
+
+        } catch (erro) {
+            console.error("Erro ao carregar dados da clínica:", erro);
+        }
+    }
+
+    cliente.addEventListener("change", carregarDadosCliente);
+
+    // Também carrega os dados se a clínica já estiver selecionada ao abrir o formulário
+    if (cliente.value) {
+        carregarDadosCliente();
+    }
+});
+</script>
+{% endblock %}
